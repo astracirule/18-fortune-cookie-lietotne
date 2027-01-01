@@ -163,8 +163,10 @@ $('nm').value=store.get('laime-vards')||'';
 // Skaņa
 let ac,ga,au=true;
 function sound(v){if(!ac)return;ga.gain.setTargetAtTime(au?v:0,ac.currentTime,.09)}
-function wake(){if(ac||!au)return;try{ac=new AudioContext();const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(Math.random()<.02?1:.45);
- const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=b;s.loop=true;f.type='highpass';f.frequency.value=2600;ga=ac.createGain();ga.gain.value=0;s.connect(f).connect(ga).connect(ac.destination);s.start()}catch{ac=null}}
+// iOS skaņu atļauj tikai pieskāriena beigās vai klikšķī, tāpēc pamodina katrā no tiem.
+function wake(){if(!au)return;if(ac){if(ac.state!=='running')ac.resume().catch(()=>{});return}try{if(navigator.audioSession)navigator.audioSession.type='playback';ac=new (window.AudioContext||window.webkitAudioContext)();const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(Math.random()<.02?1:.45);
+ const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=b;s.loop=true;f.type='highpass';f.frequency.value=2600;ga=ac.createGain();ga.gain.value=0;s.connect(f).connect(ga).connect(ac.destination);s.start();ac.resume().catch(()=>{})}catch{ac=null}}
+for(const n of['pointerup','touchend','click','keydown'])addEventListener(n,wake,true);
 
 const E=(x,y,a,b,f)=>{g.beginPath();g.ellipse(x,y,a,b,0,0,T);g.fillStyle=f;g.fill()};
 const lin=(x,y,X,Y,...s)=>{const q=g.createLinearGradient(x,y,X,Y);s.forEach((v,i)=>q.addColorStop(i/(s.length-1),v));return q};
@@ -236,8 +238,8 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;tm+=dt;
   if(run){if(!was)starts++;moved+=Math.abs(lx-ol)*(1);tin-=dt/2.4;const wv=calm?0:Math.sin(tm*30);
    g.strokeStyle=lin(px-5,0,px+5,0,'#fff','#cfdadd','#7f9197');g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(px-2,py);g.quadraticCurveTo(px+7,py+8,px+6+wv*.6,by-2);g.stroke();
    if(Math.random()<dt*9)rip.push({x:px+6,t:0});if(Math.random()<dt*34)steam.push({x:px+6+(Math.random()-.5)*30,y:by-6,t:0,v:Math.random()-.5});
-   sound(.11);if(tin<=0){t0=tm;setPh('sizzle')}}
-  else if(was)sound(ph==='sizzle'?.05:0);
+   sound(.45);if(tin<=0){t0=tm;setPh('sizzle')}}
+  else if(was)sound(ph==='sizzle'?.25:0);
   was=run;ladle(lx,ly,tilt,melt,Math.max(0,tin));
   if(ph==='sizzle'){if(Math.random()<dt*30)steam.push({x:bx+(Math.random()-.5)*90,y:by-6,t:0,v:Math.random()-.5});if(Math.random()<dt*7)rip.push({x:bx+(Math.random()-.5)*60,t:0});if(tm-t0>1.7){sound(0);finish()}}
   if(ph==='pour')$('go').style.setProperty('--p',(1-tin)*100+'%');if(ph==='melt')$('go').style.setProperty('--p',melt*100+'%');
@@ -286,7 +288,7 @@ for(const x of[c,go])x.addEventListener('contextmenu',e=>e.preventDefault());
 $('re').onclick=reset;
 $('clr').onclick=()=>{shelf=[];save();list()};
 $('nm').addEventListener('input',()=>store.set('laime-vards',$('nm').value));
-$('snd').onclick=()=>{au=!au;$('snd').textContent='Skaņa: '+(au?'ir':'nav');$('snd').setAttribute('aria-pressed',au);if(!au)sound(0)};
+$('snd').onclick=()=>{au=!au;$('snd').textContent='Skaņa: '+(au?'ir':'nav');$('snd').setAttribute('aria-pressed',au);if(au)wake();else sound(0)};
 ad();list();requestAnimationFrame(frame);
 }
 </script></body></html>

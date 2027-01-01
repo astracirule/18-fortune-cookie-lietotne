@@ -173,10 +173,15 @@ const draw=()=>{
  $("reset").hidden=!n;$("empty").hidden=!!n;
  $("log").innerHTML=[...s.seen].reverse().map(i=>`<li>${W[i]}</li>`).join("");
 };
-const crunch=()=>{if(!s.sound)return;try{
- ac??=new AudioContext();ac.resume();const r=ac.sampleRate,b=ac.createBuffer(1,r*.28,r),d=b.getChannelData(0);
+// iOS skaņu atļauj tikai pašā pieskārienā, tāpēc to atslēdz uzreiz, nevis pēc cepuma nodrebēšanas.
+const wake=()=>{if(!s.sound)return;try{
+ if(navigator.audioSession)navigator.audioSession.type="playback";
+ ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")ac.resume().catch(()=>{})}catch{}};
+for(const n of["pointerup","touchend","click","keydown"])addEventListener(n,wake,true);
+const crunch=()=>{if(!s.sound||!ac)return;try{
+ const r=ac.sampleRate,b=ac.createBuffer(1,r*.28,r),d=b.getChannelData(0);
  for(let i=0;i<d.length;i++){const t=i/d.length;d[i]=(Math.random()*2-1)*(1-t)**3*(Math.random()<.25+.5*(1-t)?1:.1)*.6}
- const q=ac.createBufferSource(),f=ac.createBiquadFilter();f.type="bandpass";f.frequency.value=2400;f.Q.value=.6;q.buffer=b;q.connect(f).connect(ac.destination);q.start()}catch{}};
+ const q=ac.createBufferSource(),f=ac.createBiquadFilter();f.type="bandpass";f.frequency.value=2400;f.Q.value=.6;q.buffer=b;const v=ac.createGain();v.gain.value=2;q.connect(f).connect(v).connect(ac.destination);q.start()}catch{}};
 const crumbs=()=>{if(calm.matches)return;for(let i=0;i<22;i++){
  const c=document.createElement("i");c.className="crumb";$("stage").append(c);
  const a=Math.random()*6.28,v=70+Math.random()*150,x=Math.cos(a)*v,y=Math.sin(a)*v;
@@ -197,7 +202,7 @@ $("go").onclick=()=>{if(!open)return crack();if(s.seen.length>=W.length)return r
 let sure;$("reset").onclick=()=>{const b=$("reset");clearTimeout(sure);
  if(b.dataset.sure){delete b.dataset.sure;b.textContent="Sākt no jauna";reset()}
  else{b.dataset.sure=1;b.textContent="Tiešām dzēst visus?";sure=setTimeout(()=>{delete b.dataset.sure;b.textContent="Sākt no jauna"},3500)}};
-$("snd").onclick=()=>{s.sound=!s.sound;save();draw()};
+$("snd").onclick=()=>{s.sound=!s.sound;save();draw();wake();crunch()};
 $("copy").onclick=async()=>{const b=$("copy");try{await navigator.clipboard.writeText($("wish").textContent);b.textContent="Nokopēts"}catch{b.textContent="Neizdevās nokopēt"}setTimeout(()=>b.textContent="Kopēt vēlējumu",1600)};
 draw();
 }</script></body></html>
