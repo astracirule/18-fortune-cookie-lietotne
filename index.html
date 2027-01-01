@@ -2,7 +2,7 @@
 <html lang="lv"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Laime 2027. gadam</title>
-<meta name="claude:search" content="Jaungada zīlēšana latviešu valodā ar divām 18+ spēlēm vienā lapā. Sākumā izvēlas: liet laimi (izkausēt alvu virs sveces un ieliet ūdenī) vai salauzt laimes cepumu ar nerātnu vēlējumu. Divas lielas krāsu puses: zaļzila nakts virtuve un ķiršsarkans fons ar zeltainu cepumu. New Year fortune telling, tin pouring, fortune cookie.">
+<meta name="claude:search" content="Jaungada zīlēšana latviešu valodā ar divām 18+ spēlēm vienā lapā. Vispirms jāapstiprina 18 gadu vecums, tad izvēlas: liet laimi (izkausēt alvu virs sveces un ieliet ūdenī) vai salauzt laimes cepumu ar nerātnu vēlējumu. Divas lielas krāsu puses: zaļzila nakts virtuve un ķiršsarkans fons ar zeltainu cepumu. New Year fortune telling, tin pouring, fortune cookie.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&family=Paytone+One&family=Yeseva+One&display=swap">
 <style>
 :root{color-scheme:dark;--teal:#0d4249;--red:#8d0b2c;--paper:#fff8ee;--ink:#4a0416}
@@ -24,6 +24,14 @@ h1{font:400 clamp(28px,5.4vw,44px)/1.1 "Yeseva One",Georgia,serif;margin:0;text-
 .pick a:hover span{background:#ffe2a0}
 #a{background:linear-gradient(#0d4249,#17626a)}#a h2{font-family:"Yeseva One",Georgia,serif}
 #b{background:repeating-conic-gradient(from 0deg at 50% 38%,#a3123a 0 9deg,var(--red) 9deg 18deg)}#b h2{font-family:"Paytone One",Figtree,sans-serif}
+#gate{flex:1;overflow:auto;display:grid;place-items:center;padding:20px;text-align:center;background:#ff6f97;color:var(--ink)}
+#gate b{display:block;font:400 clamp(110px,30vw,210px)/1 "Paytone One",Figtree,sans-serif}
+#gate h2{font:400 clamp(30px,6vw,46px)/1.15 "Paytone One",Figtree,sans-serif;margin:0}
+#gate p{max-width:34em;margin:14px auto 24px}
+#gbtn{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+#gate button{font:700 17px/1.2 Figtree,system-ui,sans-serif;min-height:48px;padding:12px 24px;border-radius:99px;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
+#gate #yes{background:var(--ink);color:var(--paper)}#gate button:hover{background:var(--paper);color:var(--ink)}
+#gate :focus-visible{outline-color:var(--paper);outline-offset:3px}
 nav{display:flex;justify-content:space-between;background:var(--ink);padding:0 max(8px,2vw)}
 nav a{min-height:48px;display:flex;align-items:center;padding:0 12px;font-weight:700}
 nav a:hover{text-decoration:underline}
@@ -32,7 +40,12 @@ iframe{flex:1;width:100%;border:0;display:block;background:var(--teal)}
 @media(max-width:620px){.pick{grid-template-columns:1fr}.pick a{padding:16px 16px 22px;gap:6px}.pick svg{max-height:23vh}.pick span{margin-top:4px;padding:11px 24px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<main id="home">
+<main id="gate" aria-labelledby="gt"><div>
+ <b aria-hidden="true">18+</b><h2 id="gt">Šī laime ir nerātna</h2>
+ <p id="gmsg" aria-live="polite">Iekšā ir rupji joki par seksu. Ver vaļā tikai tad, ja esi pilngadīgs un blakus nesēž vecmāmiņa. Vai arī sēž, bet viņai patiks.</p>
+ <div id="gbtn"><button id="yes">Man ir 18, laid iekšā</button><button id="no">Man vēl nav 18</button></div>
+</div></main>
+<main id="home" hidden>
 <h1>Ko tev sola 2027. gads?</h1>
 <div class="pick">
 <a id="a" href="#liesana">
@@ -67,16 +80,21 @@ iframe{flex:1;width:100%;border:0;display:block;background:var(--teal)}
 <script>{
 const $=i=>document.getElementById(i);
 const G={liesana:["liesana.html","Laimes liešana","Liet laimi"],cepums:["cepums.html","Nerātnais laimes cepums","Laimes cepums"]};
-let frame=null;
+const K="laime-18-apstiprinats";
+let frame=null,adult=false;
+// Otrā atslēga: kas vecumu jau apstiprināja agrākajā cepumu spēlē, tam nejautā vēlreiz.
+try{adult=localStorage.getItem(K)==="1"||JSON.parse(localStorage.getItem("neratnais-cepums-2027"))?.adult===true}catch{}
 // Katra spēle dzīvo savā failā; izejot rāmi noņem, lai apstājas skaņa un animācija.
 const show=()=>{
  const k=location.hash.slice(1),g=Object.hasOwn(G,k)?G[k]:null;
  frame?.remove();frame=null;
- $("home").hidden=!!g;$("play").hidden=!g;
- if(!g)return;
+ $("gate").hidden=adult;$("home").hidden=!adult||!!g;$("play").hidden=!adult||!g;
+ if(!adult||!g)return;
  const o=k==="cepums"?"liesana":"cepums";
  $("other").href="#"+o;$("other").textContent=G[o][2];
  frame=document.createElement("iframe");frame.title=g[1];frame.src=g[0];$("play").append(frame);
 };
+$("yes").onclick=()=>{adult=true;try{localStorage.setItem(K,"1")}catch{}show()};
+$("no").onclick=()=>{$("gt").textContent="Tad laime pagaidīs";$("gmsg").textContent="Nāc atpakaļ, kad būs 18. Laimīgu 2027. gadu!";$("gbtn").hidden=true};
 addEventListener("hashchange",show);show();
 }</script></body></html>

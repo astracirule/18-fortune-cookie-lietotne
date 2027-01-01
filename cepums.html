@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="lv"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Vecuma jautājums ir sākumlapā, tāpēc atsevišķi atvērta spēle ved uz to. -->
+<script>if(parent===self)location.replace("index.html#cepums")</script>
 <title>Nerātnais laimes cepums</title>
 <meta name="claude:search" content="An 18+ fortune cookie game in Latvian with cheeky wishes for 2027. You tap a cookie, it cracks in half and a paper slip shows one of 69 adult jokes, never repeating until all are opened. Cherry red and pink page with a drawn golden cookie. Also: laimes cepums, New Year's Eve party game, fortune cookie app.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Paytone+One&family=Figtree:wght@400;600;700&display=swap">
@@ -46,18 +48,9 @@ button:hover{background:var(--pink);border-color:var(--pink);color:var(--ink)}
 .head{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;margin-bottom:22px}
 ol{list-style:none;margin:0;padding:0;columns:2 300px;column-gap:20px}
 li{break-inside:avoid;background:var(--paper);color:var(--ink);padding:16px 20px;margin-bottom:14px;font-weight:600}
-#gate{position:fixed;inset:0;z-index:9;background:var(--pink);color:var(--ink);display:grid;place-items:center;padding:20px;text-align:center;overflow:auto}
-#gate b{display:block;font:400 clamp(110px,30vw,210px)/1 "Paytone One",sans-serif}
-#gate p{max-width:34em;margin:14px auto 24px}
-#gate button{border-color:var(--ink);color:var(--ink)}#gate button.main{background:var(--ink);color:var(--paper)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
-<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gt"><div>
- <b aria-hidden="true">18+</b><h1 id="gt">Šie cepumi ir nerātni</h1>
- <p id="gmsg">Iekšā ir rupji joki par seksu. Ver vaļā tikai tad, ja esi pilngadīgs un blakus nesēž vecmāmiņa. Vai arī sēž, bet viņai patiks.</p>
- <div class="row" id="gbtn"><button class="main" id="yes">Man ir 18, laid iekšā</button><button id="no">Man vēl nav 18</button></div>
-</div></div>
-<main id="app" inert>
+<main id="app">
 <section class="top">
  <h1>Nerātnais laimes cepums</h1><p>Salauz un uzzini, ko tev novēl 2027. gads.</p>
  <div class="stage" id="stage">
@@ -163,7 +156,7 @@ const W=[
 "Lai 2027. gadā tevi izdrāž tikai gultā, nevis bankā, darbā un autoservisā."
 ];
 const $=i=>document.getElementById(i),K="neratnais-cepums-2027";
-let s={adult:false,seen:[],sound:true};
+let s={seen:[],sound:true};
 try{Object.assign(s,JSON.parse(localStorage.getItem(K))||{})}catch{}
 s.seen=[...new Set(s.seen)].filter(i=>W[i]);
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(s))}catch{}};
@@ -206,9 +199,5 @@ let sure;$("reset").onclick=()=>{const b=$("reset");clearTimeout(sure);
  else{b.dataset.sure=1;b.textContent="Tiešām dzēst visus?";sure=setTimeout(()=>{delete b.dataset.sure;b.textContent="Sākt no jauna"},3500)}};
 $("snd").onclick=()=>{s.sound=!s.sound;save();draw()};
 $("copy").onclick=async()=>{const b=$("copy");try{await navigator.clipboard.writeText($("wish").textContent);b.textContent="Nokopēts"}catch{b.textContent="Neizdevās nokopēt"}setTimeout(()=>b.textContent="Kopēt vēlējumu",1600)};
-const enter=()=>{$("gate").hidden=true;$("app").inert=false};
-$("yes").onclick=()=>{s.adult=true;save();enter();$("go").focus({preventScroll:true})};
-$("no").onclick=()=>{$("gt").textContent="Tad cepumi pagaidīs";$("gmsg").textContent="Nāc atpakaļ, kad būs 18. Laimīgu 2027. gadu!";$("gbtn").hidden=true};
-if(s.adult)enter();
 draw();
 }</script></body></html>
