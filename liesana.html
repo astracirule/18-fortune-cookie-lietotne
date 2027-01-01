@@ -53,6 +53,7 @@ main{max-width:1000px;margin:auto;padding:18px 16px 48px}
 </section>
 <section id="sh" hidden><h2>Izlietās laimītes</h2><p id="cnt"></p><div id="row"></div><button id="clr">Notīrīt plauktu</button></section>
 </main>
+<script src="skana.js?v=4"></script>
 <script>
 {
 const $=i=>document.getElementById(i),c=$('c'),g=c.getContext('2d'),T=Math.PI*2;
@@ -161,12 +162,14 @@ try{shelf=(JSON.parse(store.get('laimites'))||[]).filter(o=>S[o.k]&&S[o.g])}catc
 $('nm').value=store.get('laime-vards')||'';
 
 // Skaņa
-let ac,ga,au=true;
-function sound(v){if(!ac)return;ga.gain.setTargetAtTime(au?v:0,ac.currentTime,.09)}
-// iOS skaņu atļauj tikai pieskāriena beigās vai klikšķī, tāpēc pamodina katrā no tiem.
-function wake(){if(!au)return;if(ac){if(ac.state!=='running')ac.resume().catch(()=>{});return}try{if(navigator.audioSession)navigator.audioSession.type='playback';ac=new (window.AudioContext||window.webkitAudioContext)();const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(Math.random()<.02?1:.45);
- const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=b;s.loop=true;f.type='highpass';f.frequency.value=2600;ga=ac.createGain();ga.gain.value=0;s.connect(f).connect(ga).connect(ac.destination);s.start();ac.resume().catch(()=>{})}catch{ac=null}}
-for(const n of['pointerup','touchend','click','keydown'])addEventListener(n,wake,true);
+let au=true,gatavs=false,skan=null;
+const bl=()=>{$('snd').textContent='Skaņa bloķēta'};
+const lej=Skana.wav(2,Skana.sprakst(.25),.95),cukst=Skana.wav(2,Skana.sprakst(.06),.6);lej.loop=cukst.loop=true;
+function sound(e){if(!au)e=null;if(e===skan)return;skan?.pause();skan=e;if(e){e.muted=false;const p=e.play();p?.then(()=>{gatavs=true},k=>{if(k.name!=='AbortError')bl()})}}
+// iPhone ļauj atskaņot tikai pēc pabeigta pieskāriena, tāpēc tad abus ierakstus uz mirkli palaiž bez skaņas.
+// pointerdown te neder. Atkārto, līdz īstā skaņa reiz ir nostrādājusi.
+function wake(){if(gatavs||!au||skan)return;for(const e of[lej,cukst]){e.muted=true;e.play()?.then(()=>{if(skan!==e)e.pause()},()=>{})}}
+for(const n of['touchend','click','keydown'])addEventListener(n,wake,true);
 
 const E=(x,y,a,b,f)=>{g.beginPath();g.ellipse(x,y,a,b,0,0,T);g.fillStyle=f;g.fill()};
 const lin=(x,y,X,Y,...s)=>{const q=g.createLinearGradient(x,y,X,Y);s.forEach((v,i)=>q.addColorStop(i/(s.length-1),v));return q};
@@ -238,10 +241,10 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;tm+=dt;
   if(run){if(!was)starts++;moved+=Math.abs(lx-ol)*(1);tin-=dt/2.4;const wv=calm?0:Math.sin(tm*30);
    g.strokeStyle=lin(px-5,0,px+5,0,'#fff','#cfdadd','#7f9197');g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(px-2,py);g.quadraticCurveTo(px+7,py+8,px+6+wv*.6,by-2);g.stroke();
    if(Math.random()<dt*9)rip.push({x:px+6,t:0});if(Math.random()<dt*34)steam.push({x:px+6+(Math.random()-.5)*30,y:by-6,t:0,v:Math.random()-.5});
-   sound(.45);if(tin<=0){t0=tm;setPh('sizzle')}}
-  else if(was)sound(ph==='sizzle'?.25:0);
+   sound(lej);if(tin<=0){t0=tm;setPh('sizzle')}}
+  else if(was)sound(ph==='sizzle'?cukst:null);
   was=run;ladle(lx,ly,tilt,melt,Math.max(0,tin));
-  if(ph==='sizzle'){if(Math.random()<dt*30)steam.push({x:bx+(Math.random()-.5)*90,y:by-6,t:0,v:Math.random()-.5});if(Math.random()<dt*7)rip.push({x:bx+(Math.random()-.5)*60,t:0});if(tm-t0>1.7){sound(0);finish()}}
+  if(ph==='sizzle'){if(Math.random()<dt*30)steam.push({x:bx+(Math.random()-.5)*90,y:by-6,t:0,v:Math.random()-.5});if(Math.random()<dt*7)rip.push({x:bx+(Math.random()-.5)*60,t:0});if(tm-t0>1.7){sound(null);finish()}}
   if(ph==='pour')$('go').style.setProperty('--p',(1-tin)*100+'%');if(ph==='melt')$('go').style.setProperty('--p',melt*100+'%');
  }
  rip=rip.filter(q=>(q.t+=dt*.9)<1);steam=steam.filter(q=>(q.t+=dt*.55)<1);
@@ -276,19 +279,19 @@ function reset(){melt=0;tin=1;moved=0;starts=0;aim=0;lx=ly=0;tilt=0;hold=false;w
 
 let drag=false,dx=0;
 const at=e=>{const r=c.getBoundingClientRect();return(e.clientX-r.left)/k};
-c.addEventListener('pointerdown',e=>{wake();drag=true;dx=at(e);try{c.setPointerCapture(e.pointerId)}catch{}if(ph!=='show'){hold=true;if(ph==='pour')aim=clamp(at(e)-cx-70,-58,58)}});
+c.addEventListener('pointerdown',e=>{drag=true;dx=at(e);try{c.setPointerCapture(e.pointerId)}catch{}if(ph!=='show'){hold=true;if(ph==='pour')aim=clamp(at(e)-cx-70,-58,58)}});
 c.addEventListener('pointermove',e=>{if(ph==='show'){if(drag){const x=at(e);ang+=(x-dx)*.012;dx=x}}else if(ph==='pour'&&(drag||e.pointerType==='mouse'))aim=clamp(at(e)-cx-70,-58,58)});
 for(const n of['pointerup','pointercancel'])c.addEventListener(n,()=>{drag=false;hold=false});
 const go=$('go');
-go.addEventListener('pointerdown',e=>{wake();hold=true;try{go.setPointerCapture(e.pointerId)}catch{}});
+go.addEventListener('pointerdown',e=>{hold=true;try{go.setPointerCapture(e.pointerId)}catch{}});
 for(const n of['pointerup','pointercancel','blur'])go.addEventListener(n,()=>hold=false);
-go.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')){e.preventDefault();if(!e.repeat){wake();hold=true}}});
+go.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')){e.preventDefault();if(!e.repeat)hold=true}});
 go.addEventListener('keyup',()=>hold=false);
 for(const x of[c,go])x.addEventListener('contextmenu',e=>e.preventDefault());
 $('re').onclick=reset;
 $('clr').onclick=()=>{shelf=[];save();list()};
 $('nm').addEventListener('input',()=>store.set('laime-vards',$('nm').value));
-$('snd').onclick=()=>{au=!au;$('snd').textContent='Skaņa: '+(au?'ir':'nav');$('snd').setAttribute('aria-pressed',au);if(au)wake();else sound(0)};
+$('snd').onclick=()=>{au=!au;$('snd').textContent='Skaņa: '+(au?'ir':'nav');$('snd').setAttribute('aria-pressed',au);if(au){sound(lej);setTimeout(()=>{if(ph!=='pour'||!hold)sound(null)},500)}else sound(null)};
 ad();list();requestAnimationFrame(frame);
 }
 </script></body></html>

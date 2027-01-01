@@ -83,6 +83,7 @@ li{break-inside:avoid;background:var(--paper);color:var(--ink);padding:16px 20px
  <p id="empty">Pagaidām tikai drupačas. Salauz pirmo cepumu, un vēlējums paliks šeit.</p><ol id="log"></ol>
 </div></section>
 </main>
+<script src="skana.js?v=4"></script>
 <script>{
 const W=[
 "Lai 2027. gadā vienīgais sausais tavā dzīvē ir humors.",
@@ -160,7 +161,7 @@ let s={seen:[],sound:true};
 try{Object.assign(s,JSON.parse(localStorage.getItem(K))||{})}catch{}
 s.seen=[...new Set(s.seen)].filter(i=>W[i]);
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(s))}catch{}};
-let open=false,busy=false,ac;
+let open=false,busy=false;
 const calm=matchMedia("(prefers-reduced-motion:reduce)");
 const draw=()=>{
  const n=s.seen.length,left=W.length-n;
@@ -173,15 +174,10 @@ const draw=()=>{
  $("reset").hidden=!n;$("empty").hidden=!!n;
  $("log").innerHTML=[...s.seen].reverse().map(i=>`<li>${W[i]}</li>`).join("");
 };
-// iOS skaņu atļauj tikai pašā pieskārienā, tāpēc to atslēdz uzreiz, nevis pēc cepuma nodrebēšanas.
-const wake=()=>{if(!s.sound)return;try{
- if(navigator.audioSession)navigator.audioSession.type="playback";
- ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")ac.resume().catch(()=>{})}catch{}};
-for(const n of["pointerup","touchend","click","keydown"])addEventListener(n,wake,true);
-const crunch=()=>{if(!s.sound||!ac)return;try{
- const r=ac.sampleRate,b=ac.createBuffer(1,r*.28,r),d=b.getChannelData(0);
- for(let i=0;i<d.length;i++){const t=i/d.length;d[i]=(Math.random()*2-1)*(1-t)**3*(Math.random()<.25+.5*(1-t)?1:.1)*.6}
- const q=ac.createBufferSource(),f=ac.createBiquadFilter();f.type="bandpass";f.frequency.value=2400;f.Q.value=.6;q.buffer=b;const v=ac.createGain();v.gain.value=2;q.connect(f).connect(v).connect(ac.destination);q.start()}catch{}};
+// Atskaņošana sākas pašā pieskārienā (to prasa iPhone); kamēr cepums dreb, ierakstā ir klusums.
+const mk=w=>{const z=Skana.sprakst(.2);return Skana.wav(w+.32,t=>{t-=w;if(t<0)return 0;const k=t/.32;return z()*((1-k)**3+(t>.09&&t<.13?.5:0))})};
+const late=mk(.42),now=mk(0);
+const crunch=e=>{if(!s.sound)return;try{e.currentTime=0}catch{}Skana.play(e,()=>$("snd").textContent="Skaņa bloķēta")};
 const crumbs=()=>{if(calm.matches)return;for(let i=0;i<22;i++){
  const c=document.createElement("i");c.className="crumb";$("stage").append(c);
  const a=Math.random()*6.28,v=70+Math.random()*150,x=Math.cos(a)*v,y=Math.sin(a)*v;
@@ -189,12 +185,12 @@ const crumbs=()=>{if(calm.matches)return;for(let i=0;i<22;i++){
 const crack=()=>{
  if(open||busy)return;
  const rest=W.map((_,i)=>i).filter(i=>!s.seen.includes(i));if(!rest.length)return reset();
- busy=true;$("stage").classList.add("shake");
+ busy=true;crunch(calm.matches?now:late);$("stage").classList.add("shake");
  setTimeout(()=>{
   const i=rest[Math.floor(Math.random()*rest.length)];
   s.seen.push(i);save();
   $("wish").textContent=W[i];$("num").textContent=`Cepums nr. ${s.seen.length}`;
-  $("stage").classList.remove("shake");open=true;busy=false;crunch();crumbs();draw();$("go").focus({preventScroll:true});
+  $("stage").classList.remove("shake");open=true;busy=false;crumbs();draw();$("go").focus({preventScroll:true});
  },calm.matches?0:420)};
 const reset=()=>{if(busy)return;s.seen=[];open=false;save();draw()};
 $("cookie").onclick=crack;
@@ -202,7 +198,7 @@ $("go").onclick=()=>{if(!open)return crack();if(s.seen.length>=W.length)return r
 let sure;$("reset").onclick=()=>{const b=$("reset");clearTimeout(sure);
  if(b.dataset.sure){delete b.dataset.sure;b.textContent="Sākt no jauna";reset()}
  else{b.dataset.sure=1;b.textContent="Tiešām dzēst visus?";sure=setTimeout(()=>{delete b.dataset.sure;b.textContent="Sākt no jauna"},3500)}};
-$("snd").onclick=()=>{s.sound=!s.sound;save();draw();wake();crunch()};
+$("snd").onclick=()=>{s.sound=!s.sound;save();draw();if(s.sound)crunch(now);else{late.pause();now.pause()}};
 $("copy").onclick=async()=>{const b=$("copy");try{await navigator.clipboard.writeText($("wish").textContent);b.textContent="Nokopēts"}catch{b.textContent="Neizdevās nokopēt"}setTimeout(()=>b.textContent="Kopēt vēlējumu",1600)};
 draw();
 }</script></body></html>
