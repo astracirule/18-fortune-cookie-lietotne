@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="lv"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laimes liešana</title>
+<meta name="claude:search" content="Interaktīva Jaungada laimes liešana latviešu valodā. Cilvēks tur kausiņu virs sveces, līdz alva izkūst, ielej to ūdens spainī un sveces gaismā groza savu laimīti, skatoties tās ēnu un skaidrojumu. Nakts virtuve ar logiem, sniegu un salūtu; 60 zīmes nāk bez atkārtošanās, ir ieslēdzami 18+ joki, lējumi krājas plauktā. New Year tin or lead pouring fortune game, molybdomancy.">
+<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&family=Yeseva+One&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--wall:#0d4249;--table:#4b1518;--deep:#350d11;--ink:#fff1dc;--soft:#eac3ae;--wax:#ffe2a0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--table);color:var(--ink);font:16px/1.55 Commissioner,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Yeseva One",Georgia,serif;font-weight:400;line-height:1.08;margin:0}
+button,input{font:inherit;color:inherit;min-height:44px;border-radius:10px;border:0}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--wax);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--wall);display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:14px max(16px,4vw) 10px}
+h1{font-size:clamp(32px,6vw,46px)}
+.who{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.who input{background:#08323a;padding:0 12px;width:130px;font-size:16px}.who input::placeholder{color:#a9cbcb}
+.who button{background:#08323a;padding:0 14px}
+#c{display:block;width:100%;height:clamp(330px,58vh,600px);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+</style>
+<header><h1>Laimes liešana</h1>
+<div class="who"><label for="nm">Lej</label><input id="nm" maxlength="24" placeholder="tavs vārds" autocomplete="off"><button id="snd" aria-pressed="true">Skaņa: ir</button><button id="ad" aria-pressed="true">18+: ir</button></div></header>
+<canvas id="c" role="img" aria-label="Virtuve Jaungada naktī: svece, kausiņš ar alvu un ūdens spainis"></canvas>
+<style>
+main{max-width:1000px;margin:auto;padding:18px 16px 48px}
+#act{text-align:center}#tip{margin:0 auto 14px;max-width:46ch;font-size:17px}
+#go,#re{background:var(--ink);color:#35100f;font-weight:600;font-size:18px;min-height:58px;padding:0 28px}
+#go{width:min(100%,360px);background:linear-gradient(90deg,#ffc861 var(--p,0%),var(--ink) var(--p,0%));user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+#out{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px 44px}
+#out h2{font-size:clamp(34px,6vw,48px);margin-bottom:10px}#out p{margin:0 0 12px;max-width:60ch}
+#out h3{font-size:21px;margin-bottom:8px}
+#sg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+#sg button{background:var(--deep);padding:0 14px}#sg [aria-pressed=true]{background:var(--wax);color:#35100f}
+#hot{background:#a92a26;border-radius:12px;padding:12px 16px;font-size:18px}#hot b{color:var(--wax)}#sf{color:var(--soft)}
+#sh{margin-top:40px}#sh h2{font-size:26px}
+#row{display:flex;gap:12px;overflow-x:auto;padding:12px 3px 16px;border-bottom:10px solid var(--deep)}
+#row button{flex:none;width:116px;background:none;padding:4px;line-height:1.25;overflow-wrap:anywhere}
+#row canvas{width:100px;height:100px;display:block;margin:auto}#row small{display:block;font-size:14px;color:var(--soft)}
+#clr{background:none;text-decoration:underline;padding:0;margin-top:8px;color:var(--soft)}
+</style>
+<main>
+<section id="act"><p id="tip" aria-live="polite">Kausiņā guļ alvas pakaviņš. Turi to virs liesmas, līdz tas izkūst.</p><button id="go">Turi, lai kausētu</button></section>
+<section id="out" hidden>
+<div aria-live="polite"><h2 id="ti"></h2><p id="tx"></p><p id="hot"><b>18+</b> <span id="hx"></span></p><p id="sf"></p></div>
+<div><h3>Tu ēnā redzi ko citu?</h3><p>Pagrozi laimīti ar pirkstu. Pareizais skaidrojums ir tas, ko ieraugi tu.</p><div id="sg"></div><button id="re">Liet vēl vienu</button></div>
+</section>
+<section id="sh" hidden><h2>Izlietās laimītes</h2><p id="cnt"></p><div id="row"></div><button id="clr">Notīrīt plauktu</button></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),c=$('c'),g=c.getContext('2d'),T=Math.PI*2;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ring=(x,y,r,n=14)=>{const o=[];for(let i=0;i<=n;i++)o.push(x+Math.cos(i/n*T)*r,y+Math.sin(i/n*T)*r);return o};
+const rays=(n,a,b,w)=>Array.from({length:n},(_,i)=>{const t=i/n*T;return[w,Math.cos(t)*a,Math.sin(t)*a,Math.cos(t)*b,Math.sin(t)*b]});
+// Zīmes: nosaukums, skaidrojums, forma (resnums, tad punkti x,y)
+const S=[
+['Kuģis','Gads ved prom no krasta: tālāks ceļojums, jauna vieta vai darbs, kurā būs jāmācās no jauna. Vējš ir labvēlīgs, bet buras jāuzvelk pašam.',[[.16,-.7,.35,-.35,.55,.35,.55,.75,.3],[.06,0,.5,0,-.78],[.13,.14,-.5,.3,-.1,.42,.16],[.12,.14,-.2,.16,.2],[.1,-.13,-.35,-.28,0,-.42,.2]]],
+['Koks','Tas, ko iestādīji agrāk, šogad sāk dot ēnu un augļus. Labs gads mājām, ģimenei un visam, kas aug lēnām.',[[.11,0,.85,0,.1],[.07,0,.25,-.45,-.1],[.07,0,.15,.45,-.15],[.2,-.5,-.2,-.25,-.55,.2,-.6,.5,-.25],[.2,-.1,-.25,.2,-.3]]],
+['Putns','Gaidi ziņu, kas atlidos negaidīti un būs laba. Šogad būs vairāk brīvības, nekā tagad šķiet.',[[.17,-.3,.12,.15,.15],[.13,.18,.08,.44,-.1],[.045,.5,-.08,.76,-.02],[.15,-.05,.05,-.25,-.35],[.1,-.25,-.35,-.62,-.75],[.15,.08,0,.06,-.4],[.1,.06,-.4,-.12,-.88],[.08,-.35,.15,-.82,.36]]],
+['Sirds','Mīlestības gads. Kam tās vēl nav, tas satiks; kam ir, tas to iepazīs no jauna. Saki skaļi to, ko parasti tikai domā.',[[.14,0,.7,-.55,.1,-.62,-.35,-.32,-.55,0,-.22,.32,-.55,.62,-.35,.55,.1,0,.7],[.24,-.28,-.15,0,.25,.28,-.15]]],
+['Gredzens','Kaut kas noslēgsies un kļūs pilnīgs: solījums, savienība vai sen iesākts darbs. Senāk teiktu īsi: būs kāzas.',[[.12,...ring(0,.1,.55)],[.18,0,-.56]]],
+['Kalns','Priekšā ir viens liels mērķis. Kāpiens prasīs elpu, taču skats no augšas būs tā vērts. Ej savā solī.',[[.15,-.85,.6,.85,.6],[.17,-.6,.4,-.2,-.2,.1,.2,.35,-.6,.7,.4],[.23,-.2,.25,.35,.2,.35,-.12]]],
+['Zivs','Laba zīme makam. Nauda šogad peld pretī, īpaši tam, kurš prot klusi pagaidīt īsto brīdi.',[[.21,-.35,0,.2,0],[.16,.48,.02],[.1,.2,-.18,-.1,-.27],[.08,-.5,0,-.86,-.36],[.08,-.5,0,-.86,.36]]],
+['Atslēga','Atvērsies durvis, pie kurām jau esi klauvējis. Kāda sena neskaidrība atrisināsies vienkāršāk, nekā domā.',[[.09,...ring(-.52,0,.27)],[.08,-.25,0,.82,0],[.07,.55,0,.55,.32],[.07,.8,0,.8,.32]]],
+['Zirgs','Spēka un darba gads: daudz padarīsi, un tas nesīs. Tikai atceries, ka arī zirgam vajag atpūtu.',[[.18,-.35,.05,.3,.05],[.07,-.4,.1,-.52,.8],[.07,-.25,.1,-.2,.8],[.07,.3,.1,.25,.8],[.07,.4,.1,.62,.66],[.12,.38,0,.55,-.5],[.09,.55,-.52,.84,-.36],[.06,-.5,0,-.82,.36]]],
+['Zieds','Prieka gads. Uzplauks kāds talants vai draudzība, kurai iepriekš pietrūka laika. Svini arī mazās lietas.',[[.18,0,-.3],...Array.from({length:6},(_,i)=>[.16,Math.cos(i/6*T)*.38,-.3+Math.sin(i/6*T)*.38]),[.06,0,.1,.04,.88],[.08,.04,.6,.36,.4]]],
+['Saule','Gaišs un vesels gads. Ap tevi pulcēsies cilvēki, un pat pelēkās dienās būs, kur sasildīties.',[[.25,-.12,0,.12,0],[.16,...ring(0,0,.25,8)],...rays(9,.4,.85,.055)]],
+['Kronis','Tevi pamanīs. Gaidāma atzinība, augstāks amats vai uzvara, par kuru pats vēl šaubies.',[[.13,-.6,.45,.6,.45],[.09,-.6,.4,-.72,-.35,-.32,.08,0,-.6,.32,.08,.72,-.35,.6,.4],[.11,-.72,-.42],[.12,0,-.68],[.11,.72,-.42]]]
+];
+S.push(
+['Lācis','Tev būs spēks, ko neviens nespēs apstrīdēt. Ziemā atpūties, pavasarī ķeries klāt.',[[.3,-.05,.3],[.25,0,.1],[.2,0,-.4],[.08,-.2,-.62],[.08,.2,-.62],[.11,-.25,.5,-.35,.8],[.11,.2,.5,.32,.8],[.09,-.3,.1,-.6,.25],[.09,.3,.1,.6,.25]],'Pirmais datums beigsies ar ziemas guļu divatā. No midzeņa iznāksiet tikai pēc ēdiena.'],
+['Kaķis','Kritīsi uz kājām pat tur, kur citi paslīd. Dari pa savam un neskaidrojies.',[[.25,0,.45],[.19,0,.1],[.18,0,-.3],[.06,-.14,-.42,-.2,-.66],[.06,.14,-.42,.2,-.66],[.07,.2,.6,.6,.55,.7,.15,.55,-.05]],'Kāds šogad mācēs tevi pakasīt tieši tur, kur vajag. Murrāt drīkst skaļi, kaimiņi pieradīs.'],
+['Gailis','Tevi sadzirdēs. Celies agri vismaz tajās dienās, kad izšķiras kas svarīgs.',[[.22,-.1,.15,.15,.15],[.11,.25,0,.38,-.4],[.11,.4,-.45],[.05,.3,-.6,.4,-.7,.5,-.58],[.04,.5,-.42,.68,-.36],[.08,-.3,.1,-.65,-.2,-.6,-.55],[.05,-.05,.35,-.1,.8,.08,.82],[.05,.15,.35,.2,.8,.36,.82]],'Rīta spars tev šogad būs apskaužams. Modinātāju vajadzēs tikai tam, kurš guļ blakus.'],
+['Zaķis','Ātri lēmumi šogad atmaksāsies. Neskaties atpakaļ pārāk bieži.',[[.25,0,.4],[.18,0,.02],[.07,-.08,-.15,-.2,-.8],[.07,.08,-.15,.22,-.75],[.1,-.2,.65,-.38,.72],[.1,.2,.65,.38,.72],[.08,.3,.45]],'Par zaķiem runā vienu, un tu to šogad apstiprināsi. Vitamīni, ūdens un izsargāšanās.'],
+['Čūska','Nometīsi veco ādu: ieradumu, amatu vai kādu nogurdinošu paziņu. Kļūs vieglāk.',[[.1,-.8,.5,-.45,.65,-.2,.3,.1,.05,.4,.25,.65,0,.5,-.35],[.13,.42,-.45],[.03,.35,-.5,.15,-.62]],'Kāds tevi kārdinās, un tas nebūs ābols. Pirms piekrišanas pajautā, vai viņam rīt nav jāceļas.'],
+['Pūce','Atbildes nāks vakarā, kad visi pārējie būs beiguši runāt. Uzticies savai pieredzei.',[[.3,0,.3],[.26,0,0],[.2,-.12,-.3],[.2,.12,-.3],[.06,-.2,-.42,-.28,-.65],[.06,.2,-.42,.28,-.65],[.1,-.32,.05,-.38,.45],[.1,.32,.05,.38,.45],[.06,-.4,.72,.4,.72]],'Labākās lietas notiks pēc vieniem naktī. Ziņa "vēl neguļi?" šogad strādās abos virzienos.'],
+['Gliemezis','Lēns, bet drošs gads. Mājas ir tur, kur esi tu.',[[.11,-.7,.55,.6,.55],[.13,...ring(-.1,.1,.3)],[.15,-.1,.1],[.1,.55,.5,.7,.2],[.03,.68,.15,.6,-.15],[.03,.72,.15,.85,-.12]],'Šogad nesteidzies arī guļamistabā. Tev par to pateiks paldies, turklāt vairākas reizes.'],
+['Tauriņš','Vieglums un krāsas. Kaut kas, kas ilgi bija kūniņā, beidzot izlidos.',[[.08,0,-.4,0,.5],[.22,-.4,-.3],[.2,-.25,-.15],[.18,-.35,.3],[.22,.4,-.3],[.2,.25,-.15],[.18,.35,.3],[.03,0,-.4,-.2,-.75],[.03,0,-.4,.2,-.75]],'Tauriņi vēderā būs īsti, nevis no rasola. Pārbaudi derīguma termiņu abiem.'],
+['Ezis','Robežas tev piestāv. Kas gribēs tuvoties, iemācīsies to darīt uzmanīgi.',[[.28,-.15,.25,.15,.3],[.12,.45,.4,.7,.48],...[-.6,-.4,-.2,0,.2,.4].map(x=>[.05,x*.6-.05,.05,x*1.2-.1,-.45+Math.abs(x)*.5]),[.07,-.2,.5,-.2,.68],[.07,.2,.5,.2,.68]],'Kāds atradīs veidu, kā samīļot arī tevi. Sāks no vēdera, tur adatu nav.'],
+['Vērsis','Stūrgalvība šogad būs priekšrocība. Pastāvi uz savu, un kontā tas būs redzams.',[[.24,0,.05],[.2,0,.3],[.17,0,.55],[.08,-.2,-.1,-.6,-.2,-.72,-.6],[.08,.2,-.1,.6,-.2,.72,-.6],[.07,-.25,.08,-.5,.18],[.07,.25,.08,.5,.18]],'Ragus uzliksi tikai karnevālā. Toties izturības pietiks līdz rītam un vēl brokastīm.'],
+['Zirneklis','Tavi pavedieni sanāks kopā: kontakti, idejas un senas sarunas izveidos vienu tīklu.',[[.22,0,.12],[.14,0,-.18],...[-1,1].flatMap(d=>[[.04,d*.1,-.1,d*.45,-.5,d*.75,-.25],[.04,d*.1,0,d*.5,-.2,d*.85,.1],[.04,d*.1,.08,d*.5,.15,d*.8,.5],[.04,d*.1,.15,d*.4,.4,d*.55,.8]])],'Tavā tīklā iekritīs kāds gards kumoss. Atceries, ka sasiet drīkst tikai ar piekrišanu.'],
+['Sēne','Atradīsi to, kam citi pagājuši garām. Labas vietas gan neizpaud.',[[.14,0,.8,0,-.05],[.17,-.55,0,-.35,-.35,0,-.5,.35,-.35,.55,0],[.2,-.2,-.15,.2,-.15]],'Mežā šogad atradīsi ne tikai bekas. Līdzi ņem segu un pretodu līdzekli.'],
+['Ozolzīle','Maza iespēja, no kuras izaugs kas liels. Nenoraidi sīkus piedāvājumus.',[[.3,0,.2],[.25,0,.4],[.08,0,.6,0,.8],[.15,-.35,-.1,.35,-.1],[.15,-.2,-.25,.2,-.25],[.06,0,-.3,.08,-.75]],'Izmēram nav nozīmes, šī zīle to pierāda. Svarīgi, kā aprūpē.'],
+['Ābols','Vesels gads un raža pēc nopelniem. Kas briest, to nenorauj par agru.',[[.3,-.18,.1],[.3,.18,.1],[.28,-.13,.35],[.28,.13,.35],[.05,0,-.1,.06,-.55],[.08,.1,-.42,.4,-.58]],'Aizliegtais auglis šogad būs sezonā. Kodīsi, un sula tecēs pa zodu.'],
+['Vīnogas','Pārpilnība, draugi un garas vakariņas. Būs, ar ko dalīties.',[...[[-.36,-.2],[-.12,-.22],[.12,-.2],[.36,-.22],[-.24,.03],[0,.02],[.24,.03],[-.12,.27],[.12,.26],[0,.5]].map(p=>[.15,...p]),[.05,0,-.3,.05,-.7],[.12,.1,-.55,.4,-.6]],'Kāds tevi baros ar vīnogām gultā. Palagus pēc tam gan mazgāsi tu.'],
+['Āboliņš','Tīra veiksme, ko nevar izskaidrot. Izmanto to, kamēr tā ir, un nopērc vienu loterijas biļeti.',[[.2,-.25,-.4],[.2,.25,-.4],[.2,-.25,.05],[.2,.25,.05],[.14,0,-.17],[.06,0,.1,.12,.85]],'Tev paveiksies tieši tajā brīdī, kad mugurā būs vecā apakšveļa. Neviens nesūdzēsies.'],
+['Pakavs','Laime pie tavām durvīm. Karini to ar galiem uz augšu, lai neizbirst.',[[.14,-.42,-.65,-.55,-.1,-.42,.4,0,.62,.42,.4,.55,-.1,.42,-.65]],'Tevi šogad labi apkals: jaunas kurpes, jauna gulta, jauns jātnieks. Secība var mainīties.'],
+['Enkurs','Atradīsi vietu vai cilvēku, pie kura gribas palikt. Nemiers norims.',[[.08,0,-.5,0,.7],[.06,...ring(0,-.65,.14,8)],[.07,-.35,-.25,.35,-.25],[.09,-.65,.25,-.45,.6,0,.75,.45,.6,.65,.25]],'Kāds izmetīs enkuru tavā gultā uz ilgāku laiku. Atbrīvo atvilktni un pusi segas.'],
+['Āmurs','Šogad vairāk darīsi nekā runāsi. Viens iesākts remonts tiešām tiks pabeigts.',[[.08,0,-.4,0,.85],[.17,-.4,-.5,.35,-.5]],'Kaimiņi klauvēs pa sienu, taču ne remonta dēļ. Atbildi ar to pašu ritmu.'],
+['Cirvis','Laiks nocirst lieko: abonementus, parādus un pieklājības dēļ dotus solījumus.',[[.08,-.1,-.75,.1,.85],[.13,0,-.5,.4,-.65],[.13,0,-.35,.45,-.15],[.15,.35,-.42]],'Bijušā numuru izdzēsīsi pavisam. Arī to, kas saglabāts kā "Santehniķis".'],
+['Šķēres','Viens skaidrs griezums atrisinās to, kas ilgi bija sapinies.',[[.06,-.3,.4,.35,-.8],[.06,.3,.4,-.35,-.8],[.07,...ring(-.38,.6,.18,8)],[.07,...ring(.38,.6,.18,8)]],'Neapgriez pats sev matus pēc trešās glāzes. Visu pārējo pēc trešās glāzes izrunā iepriekš.'],
+['Slota','Gads sāksies ar lielo tīrīšanu mājās, galvā un telefonā.',[[.06,.45,-.85,-.05,.1],[.14,-.1,.2],[.07,-.1,.2,-.6,.65],[.07,-.12,.25,-.4,.8],[.07,-.1,.25,-.15,.85],[.07,-.05,.25,.1,.75]],'Jāņos ar slotu lidosi, nevis slaucīsi. Kur piezemēsies, to uzzināsi pēc zābakiem pie gultas.'],
+['Kāpnes','Augstāk, soli pa solim. Neizlaid pakāpienus, tie visi vajadzīgi.',[[.07,-.32,.85,-.22,-.85],[.07,.32,.85,.22,-.85],...[-.6,-.25,.1,.45].map(y=>[.06,-.27,y,.27,y])],'Līdz dzīvoklim kādu vakaru netiksiet. Sensora lampa kāpņutelpā jums abiem neko nepiedos.'],
+['Tilts','Salabsi ar kādu, ar kuru sen neesi runājis. Pirmo soli spersi tu, un tas būs pareizi.',[[.09,-.85,.1,.85,.1],[.08,-.7,.1,-.7,.6],[.08,.7,.1,.7,.6],[.07,-.7,.1,-.4,-.3,0,-.45,.4,-.3,.7,.1],[.04,-.3,-.3,-.3,.1],[.04,0,-.4,0,.1],[.04,.3,-.3,.3,.1]],'Izlīgšana būs karstāka par strīdu. Varbūt pat pastrīdēsieties speciāli.'],
+['Māja','Jauns dzimtas galds, jaunas atslēgas vai beidzot silta grīda. Mājās būs labi.',[[.09,-.5,-.05,-.5,.7,.5,.7,.5,-.05],[.11,-.72,.02,0,-.65,.72,.02],[.08,.35,-.4,.35,-.72],[.1,0,.65,0,.35]],'Iesvētīsiet katru istabu, un virtuvi divreiz. Pirms viesiem noslauki galdu.'],
+['Pils','Dzīvosi plašāk. Tas, kas tagad šķiet par lielu, kļūs tieši laikā.',[[.17,-.5,.6,.5,.6],[.15,-.55,.6,-.55,-.4],[.15,.55,.6,.55,-.4],[.14,0,.5,0,-.1],[.04,-.55,-.5,-.55,-.85],[.04,.55,-.5,.55,-.85],[.06,-.15,-.25,.15,-.25]],'Princis vai princese būs, bet bez zirga un ar dzīvokļa kredītu. Gultā gan īsts karalis.'],
+['Krēsls','Tev tiks iedota vieta pie galda, kur pieņem lēmumus. Sēdi droši.',[[.08,-.35,-.8,-.35,.8],[.1,-.35,.15,.35,.15],[.08,.35,.15,.35,.8],[.06,-.35,-.6,-.35,-.6],[.09,-.3,.05,.3,.05]],'Krēsls, uz kura met drēbes, šogad piepildīsies ar svešām. Tā ir laba zīme.'],
+['Gulta','Beidzot izgulēsies. Atpūta šogad būs svarīgāka par vēl vienu darbu.',[[.13,-.75,.25,.75,.25],[.08,-.82,-.4,-.82,.65],[.08,.82,-.02,.82,.65],[.14,-.55,.02,-.4,.02],[.1,-.2,.08,.7,.1]],'Izgulēsies retāk, nekā cerēji, bet žēloties nebūs par ko. Pārbaudi, vai gultas skrūves ir pievilktas.'],
+['Zābaks','Garš ceļš un labi apavi. Kas spieda, to šogad novilksi.',[[.18,-.15,-.7,-.15,.45],[.16,-.15,.5,.5,.55],[.1,-.25,.75,.6,.75]],'Vienā rītā iesi mājās vakardienas drēbēs un lepni. Kaimiņiene pamās.'],
+['Cepure','Uzņemsies jaunu lomu, un tā tev piestāvēs. Pacel cepuri arī citiem.',[[.1,-.8,.4,.8,.4],[.22,-.22,.15,.22,.15],[.22,-.2,-.2,.2,-.2]],'Kādu vakaru no visa apģērba paliks tikai cepure. Aizver aizkarus vai pārdod biļetes.'],
+['Lietussargs','Problēmas pilēs, bet tev virsū netiks. Kāds stāvēs tev blakus sliktā laikā.',[[.11,-.7,0,-.5,-.4,0,-.6,.5,-.4,.7,0],[.13,-.35,-.12,.35,-.12],[.05,0,-.6,0,.65,.15,.78,.28,.6]],'Labāk nēsā un nevajag, nekā vajag un nav līdzi. Runa nav par lietussargu.'],
+['Brilles','Ieraudzīsi cilvēkus skaidrāk. Daži no tā iegūs, daži ne.',[[.08,...ring(-.42,0,.28)],[.08,...ring(.42,0,.28)],[.06,-.14,-.05,.14,-.05],[.05,-.7,-.05,-.88,-.2],[.05,.7,-.05,.88,-.2]],'No rīta uzliec brilles, pirms vāri kafiju diviem. Viss var izrādīties vēl labāk, nekā atceries.'],
+['Pulkstenis','Tavs laiks ir pienācis. To, ko atliki uz "kādreiz", ieraksti kalendārā.',[[.1,...ring(0,0,.62,16)],[.06,0,0,0,-.4],[.06,0,0,.28,.12],[.1,0,-.8]],'Ātrums šogad nav panākums. Skaties acīs, nevis pulkstenī.'],
+['Zvans','Labas ziņas pa telefonu. Šogad pacel arī nezināmus numurus.',[[.2,0,-.4],[.24,-.1,-.1,.1,-.1],[.24,-.2,.2,.2,.2],[.11,-.6,.5,.6,.5],[.1,0,.72],[.07,0,-.7]],'Bijušais zvanīs divos naktī. Klausuli nost, bikses paliek mugurā.'],
+['Svece','Miers un siltums tumšākajā brīdī. Kāds vadīsies pēc tavas gaismas.',[[.17,0,.7,0,-.1],[.12,0,-.45],[.07,0,-.55,.03,-.82],[.1,-.45,.78,.45,.78]],'Romantiska vanna ar svecēm izdosies. Matus gan sasien, citādi smaržos pēc dzīves.'],
+['Pudele','Būs, ko svinēt, un vairāk nekā vienu reizi. Labāko pudeli netaupi viesiem, kas nenāk.',[[.23,0,.7,0,0],[.15,0,-.15],[.09,0,-.2,0,-.75],[.1,0,-.82]],'Spēlēsiet pudeli kā skolā, tikai ar pieaugušo sodiem. Pudele zinās, uz ko rādīt.'],
+['Glāze','Tosts būs tev. Kāda cilvēka uzslava nozīmēs vairāk par algas pielikumu.',[[.16,-.32,-.65,-.28,-.3,0,-.1,.28,-.3,.32,-.65],[.2,0,-.3],[.06,0,0,0,.7],[.08,-.32,.78,.32,.78]],'Pēc otrās glāzes atzīsies, pēc trešās parādīsi. Pēc ceturtās ej gulēt, vēlams savā adresē.'],
+['Alus kauss','Jautrs gads ar īstiem draugiem. Kāds no viņiem beidzot atdos parādu.',[[.24,-.2,.6,-.2,-.2],[.24,.12,.6,.12,-.2],[.17,-.35,-.45,.25,-.45],[.12,-.05,-.62],[.07,.35,-.2,.7,-.1,.7,.4,.35,.5]],'Viens alus kļūs par septiņiem, un tu dejosi uz galda. Video būs, bet tu tajā izskaties labi.'],
+['Tējkanna','Garas sarunas virtuvē izšķirs vairāk nekā sanāksmes. Ieklausies.',[[.32,0,.25],[.28,0,.35],[.08,.3,.3,.6,.1,.75,-.25],[.07,-.3,.05,-.72,.05,-.7,.5,-.3,.5],[.09,-.2,-.1,.2,-.1],[.08,0,-.3]],'Kāds uznāks "uz tēju". Tēja atdzisīs neskarta.'],
+['Kliņģeris','Svētki tavā godā. Viss, kas sagriezies, galu galā izrādīsies salds.',[[.12,-.3,.6,.3,.05,.6,-.25,.35,-.6,0,-.25,-.35,-.6,-.6,-.25,-.3,.05,.3,.6]],'Mēģināsiet pozu, kas izskatās tieši šādi. Iesildieties un turiet tuvumā ledu mugurai.'],
+['Zvaigzne','Piepildīsies vēlēšanās, ko nevienam neesi teicis. Izvēlies to rūpīgi.',[[.11,...Array.from({length:11},(_,i)=>{const a=i/10*T-T/4,r=i%2?.32:.8;return[Math.cos(a)*r,Math.sin(a)*r]}).flat()],[.24,0,0]],'Kāds šogad redzēs zvaigznes, un tās nebūs debesīs. Pieticīgi paklanies.'],
+['Mēness','Uzticies nojautai. Tas, kas tagad ir puse, pēc laika kļūs pilns.',[[.09,.3,-.75],[.14,.05,-.65,-.25,-.4],[.19,-.35,-.25,-.4,0,-.35,.25],[.14,-.25,.4,.05,.65],[.09,.3,.75]],'Pilnmēnesī uzmanies: vilksies uz pludmali bez peldkostīma. Dvieli tomēr paņem.'],
+['Mākonis','Sapņo lielāk. Vienai no tavām gaisa pilīm šogad ieliks pamatus.',[[.24,-.45,.1],[.3,-.1,-.12],[.26,.3,0],[.2,.6,.15],[.17,-.55,.28,.6,.28]],'Septītajās debesīs nokļūsi bez lidmašīnas. Nosēšanās būs mīksta, spilveni jau gaida.'],
+['Zibens','Pēkšņs pavērsiens, kas visu izgaismos. Lēmumu pieņemsi vienā sekundē, un tas būs īstais.',[[.12,.25,-.85,-.25,0,.2,-.02,-.2,.85]],'Dzirkstele būs jau pirmajā skatienā. Līdz taksim drēbes noturēsies, tālāk nesolu.'],
+['Raķete','Straujš kāpums. Piesprādzējies un paziņo mammai, ka viss kārtībā.',[[.18,0,.4,0,-.3],[.12,0,-.55],[.06,0,-.65,0,-.85],[.1,-.15,.3,-.45,.65],[.1,.15,.3,.45,.65],[.08,0,.65,0,.85]],'Starts būs lielisks, taču uzmanies ar atpakaļskaitīšanu. Partneris grib dzirdēt vismaz līdz desmit.'],
+['Lidmašīna','Biļete, ko nopirksi impulsīvi, izrādīsies gada labākais pirkums.',[[.12,-.7,.05,.7,.05],[.09,.1,.05,-.25,-.7],[.09,.1,.05,-.25,.75],[.07,-.65,.05,-.85,-.3],[.08,.8,.05]],'Kāds blakussēdētājs lidojumu padarīs īsu. Tualetē tomēr ir šaurāk, nekā filmās rāda.'],
+['Automašīna','Stūre būs tavās rokās. Izbrauc nedaudz agrāk un izvēlies skaistāko ceļu.',[[.18,-.65,.2,.65,.2],[.14,-.35,-.05,-.2,-.3,.2,-.3,.4,-.05],[.18,-.42,.45],[.18,.42,.45]],'Aizsvīduši logi, un ārā nemaz nav auksts. Rokas bremzi pārbaudi pirms, nevis pēc.'],
+['Ģitāra','Šogad atradīsi savu ritmu. Ja kaut ko sen gribēji iemācīties, sāc janvārī.',[[.28,-.35,.45],[.21,-.1,.15],[.06,0,0,.55,-.65],[.09,.6,-.72]],'Tavi pirksti šogad būs prasmīgi, un ne tikai uz stīgām. Publika prasīs piedevas.']
+);
+['Kapteinis meklē stūrmani naktsmaiņai. Šūpos krietni, bet neviens nesūdzēsies par jūras slimību.','Tavs koks šogad stāvēs taisni. Pārējo izdomā pats.','Kāds aizlidos no tavas gultas agri no rīta, bet vakarā būs atpakaļ. Ar šampanieti.','Sirds teiks "lēnām", viss pārējais teiks "tagad". Šoreiz uzvarēs pārējais.','Gredzens nozīmē kāzas vai ļoti jautru veikalu ar aizklātiem skatlogiem. Abos gadījumos prasi čeku.','Virsotni sasniegsiet abi. Ideālā gadījumā vienlaikus.','Slidens, ātrs un grūti noturams vakars. Pēc tam duša, vēlams kopā.','Atslēga beidzot atradīs savu slēdzeni. Nespied ar varu, paņem eļļu.','Jāšanas sezona ir atklāta, un segli nav obligāti. Uzkarsē gurnus, citādi rīt staigāsi savādi.','Tevi noplūks tieši īstajā brīdī. Ziedlapiņas vāksiet pa visu guļamistabu.','Sauļošanās bez svītrām. Krēmu uz muguras uzklās kāds ļoti rūpīgs.','Guļamistabā šogad pavēles dosi tu. Kroni drīkst nenoņemt.'].forEach((t,i)=>S[i][3]=t);
+const SF=['gluda','viļņota','graudaina'],MN=['janvāris','februāris','marts','aprīlis','maijs','jūnijs','jūlijs','augusts','septembris','oktobris','novembris','decembris'];
+const rnd=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+
+// Lējums sastāv no daudzām lodītēm, kas saplūst vienā virsmā
+function balls(o){const r=rnd(o.s),B=[];
+ for(const[w,...p]of S[o.k][2]){const z0=(r()-.5)*.16;
+  for(let i=0;i<p.length;i+=2){const x=p[i],y=p[i+1],X=p[i+2]??x,Y=p[i+3]??y,n=Math.max(1,Math.ceil(Math.hypot(X-x,Y-y)/(w*.55)));
+   for(let j=0;j<n;j++){const t=j/n,q=w*(.8+r()*.45);B.push([x+(X-x)*t+(r()-.5)*.05,y+(Y-y)*t+(r()-.5)*.05,z0+(r()-.5)*.12,q])}
+   if(p[i+2]===undefined)break}}
+ const m=B.length;
+ for(let i=0;i<8+o.w*46;i++){const b=B[r()*m|0],a=r()*T,d=b[3]*(.75+r()*.45);B.push([b[0]+Math.cos(a)*d,b[1]+Math.sin(a)*d,b[2]+(r()-.4)*.16,.025+r()*.045])}
+ return B}
+function render(cv,B,ang,N){
+ cv.width=cv.height=N;const x=cv.getContext('2d'),im=x.createImageData(N,N),D=im.data,H=new Float32Array(N*N),R=N*.44,ca=Math.cos(ang),sa=Math.sin(ang),K=22;
+ for(const[bx,by,bz,br]of B){const X=N/2+(bx*ca+bz*sa)*R,Y=N/2+by*R,Z=bz*ca-bx*sa,r=br*R,r2=r*r;
+  for(let v=Math.max(0,Y-r|0);v<=Math.min(N-1,Y+r);v++)for(let u=Math.max(0,X-r|0);u<=Math.min(N-1,X+r);u++){const d=(u-X)**2+(v-Y)**2;if(d<r2)H[v*N+u]+=Math.exp(K*(Z+br*Math.sqrt(1-d/r2)))}}
+ for(let i=0;i<H.length;i++)H[i]=H[i]?Math.log(H[i])/K*R:NaN;
+ for(let v=1;v<N-1;v++)for(let u=1;u<N-1;u++){const i=v*N+u,h=H[i];if(h!==h)continue;
+  const L=H[i-1],Q=H[i+1],U=H[i-N],W=H[i+N];
+  let nx=((L===L?L:h-3)-(Q===Q?Q:h-3))/2,ny=((U===U?U:h-3)-(W===W?W:h-3))/2;
+  const l=1/Math.hypot(nx,ny,1);nx*=l;ny*=l;const nz=l;
+  const f=.5+.5*Math.sin(nx*5+ny*7+nz*3.2),up=clamp(.5-ny*.6,0,1),s=.22+.4*up+.3*f*f,
+  warm=Math.pow(clamp(-nx*.72-ny*.25+nz*.64,0,1),9),cold=Math.pow(clamp(nx*.55-ny*.6+nz*.58,0,1),26);
+  const e=(L===L)+(Q===Q)+(U===U)+(W===W);
+  D[i*4]=255*(s*.86+warm*.62+cold*.4);D[i*4+1]=255*(s*.92+warm*.4+cold*.5);D[i*4+2]=255*(s*.97+warm*.12+cold*.55);D[i*4+3]=e<4?70+e*40:255}
+ x.putImageData(im,0,0)}
+
+let ph='melt',hold=false,melt=0,tin=1,W=0,H=0,k=1,V=400,cx=200,lx=0,ly=0,tilt=0,aim=70,moved=0,starts=0,was=false,low=.9,t0=0,ang=0,spin=0,cur=null,B=[],drawn=null,last=0,tm=0;
+const big=document.createElement('canvas'),shd=document.createElement('canvas');
+let steam=[],rip=[],fw=[],flakes=Array.from({length:46},()=>[Math.random(),Math.random(),.4+Math.random()]);
+let shelf=[],store={get(a){try{return localStorage.getItem(a)}catch{return null}},set(a,b){try{localStorage.setItem(a,b)}catch{}}};
+try{shelf=(JSON.parse(store.get('laimites'))||[]).filter(o=>S[o.k]&&S[o.g])}catch{}
+$('nm').value=store.get('laime-vards')||'';
+
+// Skaņa
+let ac,ga,au=true;
+function sound(v){if(!ac)return;ga.gain.setTargetAtTime(au?v:0,ac.currentTime,.09)}
+function wake(){if(ac||!au)return;try{ac=new AudioContext();const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(Math.random()<.02?1:.45);
+ const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=b;s.loop=true;f.type='highpass';f.frequency.value=2600;ga=ac.createGain();ga.gain.value=0;s.connect(f).connect(ga).connect(ac.destination);s.start()}catch{ac=null}}
+
+const E=(x,y,a,b,f)=>{g.beginPath();g.ellipse(x,y,a,b,0,0,T);g.fillStyle=f;g.fill()};
+const lin=(x,y,X,Y,...s)=>{const q=g.createLinearGradient(x,y,X,Y);s.forEach((v,i)=>q.addColorStop(i/(s.length-1),v));return q};
+const rad=(x,y,r,...s)=>{const q=g.createRadialGradient(x,y,0,x,y,r);s.forEach((v,i)=>q.addColorStop(i/(s.length-1),v));return q};
+
+function windowAt(x,id){const y=26,w=150,h=170;
+ g.fillStyle='#0a343a';g.fillRect(x-12,y-10,w+24,h+24);
+ g.save();g.beginPath();g.rect(x,y,w,h);g.clip();
+ g.fillStyle=lin(0,y,0,y+h,'#101a3c','#38447c');g.fillRect(x,y,w,h);
+ for(const f of fw){const a=f.t,p=1-Math.pow(1-Math.min(a,1),3);g.globalAlpha=clamp(1.6-a*1.5,0,1);g.fillStyle=f.c;for(let i=0;i<22;i++){const q=i/22*T,rr=p*(i%2?34:22);E(x+f.x*w+Math.cos(q)*rr,y+f.y*h+Math.sin(q)*rr+a*a*10,1.7,1.7,f.c)}}g.globalAlpha=1;
+ g.fillStyle='#27305c';g.beginPath();g.moveTo(x,y+h);for(let i=0;i<=8;i++){const a=x+i*w/8;g.lineTo(a-9,y+h-26);g.lineTo(a,y+h-56-((i*7+id*3)%5)*6);g.lineTo(a+9,y+h-26)}g.lineTo(x+w,y+h);g.fill();
+ g.fillStyle='#dfe8f7';g.beginPath();g.moveTo(x,y+h);g.lineTo(x,y+h-22);g.quadraticCurveTo(x+w*.35,y+h-40,x+w*.6,y+h-20);g.quadraticCurveTo(x+w*.8,y+h-10,x+w,y+h-24);g.lineTo(x+w,y+h);g.fill();
+ for(const f of flakes)E(x+((f[0]+Math.sin(tm*.4+f[2]*9)*.03+1)%1)*w,y+((f[1]+(calm?0:tm*.035*f[2]))%1)*h,f[2]*1.3,f[2]*1.3,'#fff');
+ g.restore();g.fillStyle='#e9ded0';g.fillRect(x-7,y-6,w+14,7);g.fillRect(x-7,y,7,h);g.fillRect(x+w,y,7,h);g.fillRect(x+w/2-3,y,6,h);g.fillRect(x,y+h*.4,w,5);
+ g.fillStyle='#fff6e8';g.fillRect(x-15,y+h,w+30,9);g.fillStyle='#08292e';g.fillRect(x-15,y+h+9,w+30,6)}
+
+function candle(x,y,h){const fl=calm?0:Math.sin(tm*9)*1.2+Math.sin(tm*23)*.8;
+ E(x+4,y+4,40,9,'#2b090c');E(x,y,34,8,'#c9a24c');E(x,y-2,28,6,'#8a6a2a');
+ g.fillStyle=lin(x-15,0,x+15,0,'#fff3d6','#f3d9a8','#c79b6c');g.beginPath();g.roundRect(x-15,y-h,30,h,4);g.fill();E(x,y-h,15,4.5,'#fff0c4');
+ g.beginPath();g.roundRect(x+7,y-h,7,h*.38,4);g.fillStyle='#f0d2a0';g.fill();
+ g.strokeStyle='#3b2320';g.lineWidth=2;g.beginPath();g.moveTo(x,y-h);g.lineTo(x+1,y-h-9);g.stroke();
+ const b=y-h-3;const F=(w,t,col)=>{g.beginPath();g.moveTo(x,b);g.bezierCurveTo(x-w,b-6,x-w*.7,b-t*.55,x+fl,b-t);g.bezierCurveTo(x+w*.7,b-t*.55,x+w,b-6,x,b);g.fillStyle=col;g.fill()};
+ F(11,42+fl,'#ff9a2e');F(7.5,31+fl,'#ffd65c');F(4,18,'#fffbe0')}
+function glow(x,y,r){const f=calm?1:1+Math.sin(tm*7)*.02;g.fillStyle=rad(x,y,r*f,'rgba(255,190,96,.55)','rgba(240,140,70,.2)','rgba(240,140,70,0)');g.fillRect(0,0,V,500)}
+
+function bucket(x,y){ // y = ūdens līmenis
+ E(x+8,y+124,84,13,'#2b090c');
+ g.beginPath();g.moveTo(x-92,y-8);g.lineTo(x-68,y+116);g.quadraticCurveTo(x,y+134,x+68,y+116);g.lineTo(x+92,y-8);g.closePath();
+ g.fillStyle=lin(x-92,0,x+92,0,'#fff4e2','#f3e6d6','#b9b4b4','#7e868d');g.fill();
+ g.strokeStyle='#d3322d';g.lineWidth=7;g.beginPath();g.moveTo(x-84,y+34);g.quadraticCurveTo(x,y+58,x+84,y+34);g.stroke();
+ E(x,y-8,94,22,'#d3322d');E(x,y-7,87,18,'#8f979b');E(x,y-2,83,15,'#0f5661');
+ g.save();g.beginPath();g.ellipse(x,y-2,83,15,0,0,T);g.clip();E(x-44,y-3,34,6,'rgba(255,205,120,.55)');
+ for(const r of rip){g.globalAlpha=clamp(1-r.t,0,1);g.strokeStyle='#bfeaea';g.lineWidth=1.6;g.beginPath();g.ellipse(r.x,y-1,6+r.t*60,1.5+r.t*11,0,0,T);g.stroke()}g.globalAlpha=1;
+ g.restore()}
+
+function ladle(x,y,a,m,q){g.save();g.translate(x,y);g.rotate(a);
+ g.lineCap='round';g.strokeStyle='#23292c';g.lineWidth=9;g.beginPath();g.moveTo(-34,-1);g.quadraticCurveTo(-90,-22,-180,-34);g.stroke();
+ g.strokeStyle='#7b8a90';g.lineWidth=2.5;g.beginPath();g.moveTo(-36,-4);g.quadraticCurveTo(-90,-25,-180,-37);g.stroke();
+ g.strokeStyle='#d3322d';g.lineWidth=15;g.beginPath();g.moveTo(-104,-22);g.lineTo(-190,-36);g.stroke();
+ g.beginPath();g.moveTo(-40,0);g.bezierCurveTo(-38,42,38,42,42,-2);g.closePath();g.fillStyle=lin(-40,0,40,30,'#8b999e','#3b454a','#1c2225');g.fill();
+ E(0,0,41,12,'#9fadb2');E(0,1,36,9,'#20282b');
+ if(q>0){if(m>0)E(0,3,34*Math.sqrt(m)*Math.sqrt(clamp(q*1.5,.1,1)),7.5*m*clamp(q*1.4,.2,1),lin(-30,0,30,6,'#ffe9bd','#dfe8ea','#8fa0a6','#f4fbfb'));
+ if(m<1){g.save();g.beginPath();g.rect(-50,-60,100,64);g.clip();g.translate(0,m*34);for(const[w,cl]of[[11,'#77858b'],[7,'#d9e3e5'],[2.5,'#fff']]){g.strokeStyle=cl;g.lineWidth=w;g.beginPath();g.arc(0,-13,15,.8*Math.PI,.2*Math.PI);g.stroke()}g.restore()}}
+ g.restore()}
+
+function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;tm+=dt;
+ const r=c.getBoundingClientRect(),dp=Math.min(devicePixelRatio||1,2);if(r.width!==W||r.height!==H||c.width!==Math.round(r.width*dp)){W=r.width;H=r.height;c.width=Math.round(W*dp);c.height=Math.round(H*dp)}
+ k=H/500;V=W/k;cx=V/2;g.setTransform(k*dp,0,0,k*dp,0,0);
+ const bx=cx+70,by=352,sx=cx-Math.min(112,V*.29),show=ph==='show';
+ g.fillStyle=lin(0,0,0,390,'#0d4249','#17626a');g.fillRect(0,0,V,500);
+ if(!show){if(!calm&&Math.random()<dt*.6&&fw.length<4)fw.push({x:.15+Math.random()*.7,y:.15+Math.random()*.4,t:0,c:['#ffd65c','#ff7d6b','#a8f0e4','#fff'][Math.random()*4|0]});
+  fw=fw.filter(f=>(f.t+=dt*.8)<1.1);const n=Math.ceil(V/330);for(let i=-n;i<=n;i++)windowAt(cx+8+i*330,i+9)}
+ g.fillStyle=lin(0,385,0,500,'#7a2422','#4b1518');g.fillRect(0,388,V,112);g.fillStyle='#a3392f';g.fillRect(0,388,V,4);
+ if(show){
+  spin+=dt;const a=ang+(calm?0:Math.pow(clamp(1-spin/1.8,0,1),2)*4.2);
+  if(drawn!==a){render(big,B,a,340);shd.width=shd.height=110;const q=shd.getContext('2d');q.drawImage(big,0,0,110,110);q.globalCompositeOperation='source-in';q.fillStyle='#04262b';q.fillRect(0,0,110,110);drawn=a}
+  const ox=cx-Math.min(150,V*.37),z=Math.min(250,V*.62),Z=z*1.42,fl=calm?0:Math.sin(tm*8)*1.6;
+  glow(cx-20,235,310);g.globalAlpha=.72;g.save();g.beginPath();g.rect(0,0,V,388);g.clip();g.drawImage(shd,cx-Z/2+V*.1+fl,202-Z/2-fl,Z,Z);g.restore();g.globalAlpha=1;
+  E(cx+22,424,z*.36,11,'#2b090c');candle(ox,452,104);
+  const u=calm?1:1-Math.pow(1-clamp(spin/1.1,0,1),3);g.globalAlpha=u;g.drawImage(big,cx-z/2+12,428-z*(.5+low*.44)+(1-u)*60,z,z);g.globalAlpha=1;
+ }else{
+  // kausiņa kustība
+  let gx=sx,gy=262,gt=0;const L=bx+clamp(aim,-58,58);
+  if(ph==='melt'){if(hold){melt=Math.min(1,melt+dt/2.8);if(melt>=1)setPh('pour')}gy=hold?252:236}
+  if(ph==='pour'||ph==='sizzle'){if(!drag&&!calm)aim+=Math.cos(tm*2.3)*dt*26;gx=L-42;gy=262;gt=hold&&ph==='pour'?.52:0;if(ph==='sizzle')gx-=60}
+  const e=1-Math.exp(-dt*9),ol=lx;lx+=(gx-lx)*(lx?e:1);ly+=(gy-ly)*(ly?e:1);tilt+=(gt-tilt)*e;
+  const px=lx+42*Math.cos(tilt),py=ly+42*Math.sin(tilt),run=ph==='pour'&&hold&&tilt>.33&&Math.abs(px-bx)<80;
+  glow(sx,280,280);candle(sx,452,120);bucket(bx,by);
+  if(run){if(!was)starts++;moved+=Math.abs(lx-ol)*(1);tin-=dt/2.4;const wv=calm?0:Math.sin(tm*30);
+   g.strokeStyle=lin(px-5,0,px+5,0,'#fff','#cfdadd','#7f9197');g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(px-2,py);g.quadraticCurveTo(px+7,py+8,px+6+wv*.6,by-2);g.stroke();
+   if(Math.random()<dt*9)rip.push({x:px+6,t:0});if(Math.random()<dt*34)steam.push({x:px+6+(Math.random()-.5)*30,y:by-6,t:0,v:Math.random()-.5});
+   sound(.11);if(tin<=0){t0=tm;setPh('sizzle')}}
+  else if(was)sound(ph==='sizzle'?.05:0);
+  was=run;ladle(lx,ly,tilt,melt,Math.max(0,tin));
+  if(ph==='sizzle'){if(Math.random()<dt*30)steam.push({x:bx+(Math.random()-.5)*90,y:by-6,t:0,v:Math.random()-.5});if(Math.random()<dt*7)rip.push({x:bx+(Math.random()-.5)*60,t:0});if(tm-t0>1.7){sound(0);finish()}}
+  if(ph==='pour')$('go').style.setProperty('--p',(1-tin)*100+'%');if(ph==='melt')$('go').style.setProperty('--p',melt*100+'%');
+ }
+ rip=rip.filter(q=>(q.t+=dt*.9)<1);steam=steam.filter(q=>(q.t+=dt*.55)<1);
+ for(const q of steam){const x=q.x+q.v*50*q.t,y=q.y-q.t*150,s=9+q.t*30;g.globalAlpha=Math.sin(q.t*Math.PI)*.32;E(x,y,s,s,rad(x,y,s,'#fff','rgba(255,255,255,0)'))}g.globalAlpha=1;
+ requestAnimationFrame(frame)}
+
+function setPh(p){ph=p;$('act').hidden=p==='show';$('out').hidden=p!=='show';
+ if(p==='melt'){$('tip').textContent='Kausiņā guļ alvas pakaviņš. Turi to virs liesmas, līdz tas izkūst.';$('go').textContent='Turi, lai kausētu'}
+ if(p==='pour'){hold=false;$('tip').textContent='Alva izkususi. Iedomājies gadu, kas nāk, un lej: turi pirkstu virs spaiņa un vari to kustināt.';$('go').textContent='Turi, lai lietu';$('go').style.setProperty('--p','0%')}
+ if(p==='sizzle'){hold=false;$('tip').textContent='Čūkst… laimīte sastingst.';$('go').textContent='Pagaidi mirkli'}}
+// Kava: katra zīme iznāk vienu reizi, tikai tad kavu jauc no jauna
+let deck;try{deck=JSON.parse(store.get('laime-kava'))}catch{}
+if(!deck||!Array.isArray(deck.q)||deck.q.some(i=>!S[i]))deck={q:mix([...S.keys()].filter(i=>!shelf.some(o=>o.k===i))),o:Math.random()*365|0};
+function mix(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function draw(){if(!deck.q.length){const l=shelf[0]?.k;deck.q=mix([...S.keys()].filter(i=>i!==l));if(l!==undefined)deck.q.unshift(l);deck.o=Math.random()*365|0}const k=deck.q.pop();store.set('laime-kava',JSON.stringify(deck));return k}
+function finish(){const s=Math.random()*2**31|0,k=draw();
+ const o={s,k,g:k,d:(k*97+deck.o)%365,w:clamp((moved-15)/150+(starts-1)*.18,0,1),n:$('nm').value.trim()};shelf.unshift(o);shelf=shelf.slice(0,60);save();open(o)}
+function open(o){cur=o;B=balls(o);low=Math.max(...B.map(b=>b[1]+b[3]));ang=0;spin=0;drawn=null;setPh('show');read()}
+function read(){$('ti').textContent=(cur.n?cur.n+': ':'')+S[cur.g][0].toLowerCase().replace(/^./,m=>cur.n?m:m.toUpperCase());$('tx').textContent=S[cur.g][1];$('hx').textContent=S[cur.g][3];$('hot').hidden=!adult;
+ const d=new Date(2027,0,1+(cur.d??cur.k*97%365));$('sf').textContent='Virsma '+SF[cur.w<.22?0:cur.w<.55?1:2]+', naudas graudi: '+Math.ceil(8+cur.w*46)+'. Laimīgā diena: '+d.getDate()+'. '+MN[d.getMonth()]+'.';chips();
+ list()}
+let all=false,adult=store.get('laime-18')!=='0';
+function chips(){const n=S.length,ix=all?[...S.keys()]:[...new Set([cur.k,cur.g,...Array.from({length:9},(_,i)=>(cur.k+7*(i+1))%n)])];
+ $('sg').replaceChildren(...ix.map(i=>{const b=document.createElement('button');b.textContent=S[i][0];b.setAttribute('aria-pressed',i===cur.g);b.onclick=()=>{cur.g=i;save();read()};return b}));
+ const m=document.createElement('button');m.textContent=all?'Rādīt mazāk':'Rādīt visas '+n;m.style.textDecoration='underline';m.onclick=()=>{all=!all;chips()};$('sg').append(m)}
+function ad(){$('ad').textContent='18+: '+(adult?'ir':'nav');$('ad').setAttribute('aria-pressed',adult);$('hot').hidden=!adult}
+$('ad').onclick=()=>{adult=!adult;store.set('laime-18',adult?'1':'0');ad()};
+const th=new WeakMap();
+function save(){store.set('laimites',JSON.stringify(shelf))}
+function list(){$('sh').hidden=!shelf.length;$('cnt').textContent='Kavā vēl '+deck.q.length+' no '+S.length+' zīmēm. Līdz tā beidzas, neviena neatkārtosies.';$('row').replaceChildren(...shelf.map(o=>{const b=document.createElement('button'),v=document.createElement('canvas'),n=document.createElement('span'),m=document.createElement('small');if(!th.has(o)){render(v,balls(o),0,150);th.set(o,v)}n.textContent=o.n||'Bez vārda';m.textContent=S[o.g][0];b.append(th.get(o),n,m);b.onclick=()=>{open(o);c.scrollIntoView({block:'center',behavior:calm?'auto':'smooth'})};return b}))}
+function reset(){melt=0;tin=1;moved=0;starts=0;aim=0;lx=ly=0;tilt=0;hold=false;was=false;steam=[];rip=[];setPh('melt');$('go').style.setProperty('--p','0%');scrollTo({top:0,behavior:calm?'auto':'smooth'})}
+
+let drag=false,dx=0;
+const at=e=>{const r=c.getBoundingClientRect();return(e.clientX-r.left)/k};
+c.addEventListener('pointerdown',e=>{wake();drag=true;dx=at(e);try{c.setPointerCapture(e.pointerId)}catch{}if(ph!=='show'){hold=true;if(ph==='pour')aim=clamp(at(e)-cx-70,-58,58)}});
+c.addEventListener('pointermove',e=>{if(ph==='show'){if(drag){const x=at(e);ang+=(x-dx)*.012;dx=x}}else if(ph==='pour'&&(drag||e.pointerType==='mouse'))aim=clamp(at(e)-cx-70,-58,58)});
+for(const n of['pointerup','pointercancel'])c.addEventListener(n,()=>{drag=false;hold=false});
+const go=$('go');
+go.addEventListener('pointerdown',e=>{wake();hold=true;try{go.setPointerCapture(e.pointerId)}catch{}});
+for(const n of['pointerup','pointercancel','blur'])go.addEventListener(n,()=>hold=false);
+go.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')){e.preventDefault();if(!e.repeat){wake();hold=true}}});
+go.addEventListener('keyup',()=>hold=false);
+for(const x of[c,go])x.addEventListener('contextmenu',e=>e.preventDefault());
+$('re').onclick=reset;
+$('clr').onclick=()=>{shelf=[];save();list()};
+$('nm').addEventListener('input',()=>store.set('laime-vards',$('nm').value));
+$('snd').onclick=()=>{au=!au;$('snd').textContent='Skaņa: '+(au?'ir':'nav');$('snd').setAttribute('aria-pressed',au);if(!au)sound(0)};
+ad();list();requestAnimationFrame(frame);
+}
+</script></body></html>
