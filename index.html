@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="lv"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nerātnais laimes cepums</title>
+<meta name="claude:search" content="An 18+ fortune cookie game in Latvian with cheeky wishes for 2027. You tap a cookie, it cracks in half and a paper slip shows one of 69 adult jokes, never repeating until all are opened. Cherry red and pink page with a drawn golden cookie. Also: laimes cepums, New Year's Eve party game, fortune cookie app.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Paytone+One&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{--red:#8d0b2c;--deep:#64051d;--pink:#ff6f97;--paper:#fff8ee;--ink:#4a0416}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:dark;background:var(--red);color:var(--paper);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.slip p{font-family:"Paytone One",Figtree,sans-serif;font-weight:400;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,50px)}
+h2{font-size:clamp(26px,4vw,36px)}
+button{font:700 17px/1.2 Figtree,system-ui,sans-serif;min-height:48px;padding:12px 24px;border-radius:99px;border:2px solid var(--paper);background:none;color:var(--paper);cursor:pointer}
+button.main{background:var(--paper);color:var(--ink)}
+button:hover{background:var(--pink);border-color:var(--pink);color:var(--ink)}
+:focus-visible{outline:3px solid var(--pink);outline-offset:4px}
+[hidden]{display:none!important}
+.top{text-align:center;padding:clamp(24px,4vw,44px) 16px 72px;position:relative;overflow:hidden;
+ background:repeating-conic-gradient(from 0deg at 50% 56%,#a3123a 0 9deg,var(--red) 9deg 18deg)}
+.top>p{margin:8px 0 0}
+.stage{position:relative;width:min(100%,640px);height:clamp(370px,64vw,430px);margin:8px auto 14px}
+.stage::before{content:"";position:absolute;left:50%;top:50%;height:96%;aspect-ratio:1;max-width:none;border-radius:50%;background:var(--pink);translate:-50% -50%}
+.cookie{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;border-radius:32px;background:none;display:grid;place-items:center}
+.cookie:hover{background:none}
+.cookie:disabled{cursor:default}
+.cookie svg{width:min(88%,420px);overflow:visible}
+.half{transform-box:view-box;transform-origin:50% 50%;transition:transform .6s cubic-bezier(.2,1.2,.4,1)}
+.edge{opacity:0}
+.cookie:not(:disabled):hover svg{transform:rotate(-3deg)}
+.cookie svg{transition:transform .25s}
+.shake svg{animation:sh .42s linear}
+@keyframes sh{20%{transform:rotate(-7deg)}40%{transform:rotate(7deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(8deg) scale(1.05)}}
+.open .edge{opacity:1}.open .shade{opacity:0}
+.open .l{transform:translate(-34px,82px) rotate(-24deg) scale(.88)}
+.open .r{transform:translate(34px,82px) rotate(24deg) scale(.88)}
+.slip{position:absolute;left:50%;top:8%;width:min(92%,540px);min-height:178px;translate:-50% 0;display:grid;align-content:center;gap:12px;background:var(--paper);color:var(--ink);padding:24px 26px;box-shadow:0 10px 0 #4a041640;visibility:hidden;transform:scaleX(.04) rotate(-2deg);transition:none}
+.open .slip{visibility:visible;transform:rotate(-2deg);transition:transform .5s .12s cubic-bezier(.2,1.1,.4,1)}
+.slip p{font-size:clamp(22px,4.4vw,31px);line-height:1.18}
+.slip small{font-size:14px;font-weight:600;color:#a3123a}
+.crumb{position:absolute;left:50%;top:50%;width:12px;height:10px;background:#e39a3c;border-radius:40% 60% 50% 30%;pointer-events:none}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;position:relative}
+.count{position:relative;font-weight:600}
+.list{background:var(--deep);padding:clamp(36px,5vw,64px) max(5vw,16px)}
+.list>div{max-width:1080px;margin:auto}
+.head{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;margin-bottom:22px}
+ol{list-style:none;margin:0;padding:0;columns:2 300px;column-gap:20px}
+li{break-inside:avoid;background:var(--paper);color:var(--ink);padding:16px 20px;margin-bottom:14px;font-weight:600}
+#gate{position:fixed;inset:0;z-index:9;background:var(--pink);color:var(--ink);display:grid;place-items:center;padding:20px;text-align:center;overflow:auto}
+#gate b{display:block;font:400 clamp(110px,30vw,210px)/1 "Paytone One",sans-serif}
+#gate p{max-width:34em;margin:14px auto 24px}
+#gate button{border-color:var(--ink);color:var(--ink)}#gate button.main{background:var(--ink);color:var(--paper)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gt"><div>
+ <b aria-hidden="true">18+</b><h1 id="gt">Šie cepumi ir nerātni</h1>
+ <p id="gmsg">Iekšā ir rupji joki par seksu. Ver vaļā tikai tad, ja esi pilngadīgs un blakus nesēž vecmāmiņa. Vai arī sēž, bet viņai patiks.</p>
+ <div class="row" id="gbtn"><button class="main" id="yes">Man ir 18, laid iekšā</button><button id="no">Man vēl nav 18</button></div>
+</div></div>
+<main id="app" inert>
+<section class="top">
+ <h1>Nerātnais laimes cepums</h1><p>Salauz un uzzini, ko tev novēl 2027. gads.</p>
+ <div class="stage" id="stage">
+  <button class="cookie" id="cookie" aria-label="Salauzt laimes cepumu"><svg viewBox="0 0 400 270" aria-hidden="true">
+   <defs>
+    <linearGradient id="g" x1="0" y1="0" x2=".25" y2="1"><stop stop-color="#ffd27a"/><stop offset=".55" stop-color="#eda544"/><stop offset="1" stop-color="#c8702a"/></linearGradient>
+    <path id="sh" d="M28 158C22 70 112 18 200 18s178 52 172 140c-4 66-58 98-102 80-34-14-46-50-70-74-24 24-36 60-70 74-44 18-98-14-102-80Z"/>
+    <clipPath id="c"><use href="#sh"/></clipPath>
+    <clipPath id="cl"><path d="M-20-20H204L190 44l22 24-20 28 18 26-16 24 6 20V300H-20Z"/></clipPath>
+    <clipPath id="cr"><path d="M420-20H204L190 44l22 24-20 28 18 26-16 24 6 20V300H420Z"/></clipPath>
+    <g id="art"><use href="#sh" fill="url(#g)"/><g clip-path="url(#c)">
+     <path d="M200 164c-30 30-40 74-86 82-50 6-84-34-88-84 20 34 58 46 92 26 32-18 50-48 82-24Z" fill="#a9531f" opacity=".5"/>
+     <path d="M200 164c30 30 40 74 86 82 50 6 84-34 88-84-20 34-58 46-92 26-32-18-50-48-82-24Z" fill="#a9531f" opacity=".7"/>
+     <path d="M62 104C88 62 130 42 176 38" fill="none" stroke="#fff0c2" stroke-width="13" stroke-linecap="round" opacity=".8"/>
+     <g fill="#b8642a" opacity=".55"><circle cx="112" cy="112" r="4"/><circle cx="148" cy="84" r="3"/><circle cx="262" cy="78" r="4"/><circle cx="300" cy="118" r="3"/><circle cx="82" cy="146" r="3"/><circle cx="250" cy="132" r="3"/><circle cx="326" cy="90" r="3"/></g>
+    </g></g>
+   </defs>
+   <ellipse class="shade" cx="200" cy="256" rx="150" ry="15" fill="#8d0b2c" opacity=".35"/>
+   <g class="half l"><g clip-path="url(#cl)"><use href="#art"/><path class="edge" d="M204 18 190 44l22 24-20 28 18 26-16 24 6 20" fill="none" stroke="#fff0c2" stroke-width="13"/></g></g>
+   <g class="half r"><g clip-path="url(#cr)"><use href="#art"/><path class="edge" d="M204 18 190 44l22 24-20 28 18 26-16 24 6 20" fill="none" stroke="#fff0c2" stroke-width="13"/></g></g>
+   <path class="shade" d="M200 162C190 128 192 96 206 66" fill="none" stroke="#a9531f" stroke-width="5" stroke-linecap="round"/>
+  </svg></button>
+  <div class="slip" aria-live="polite"><p id="wish"></p><small id="num"></small></div>
+ </div>
+ <div class="row"><button class="main" id="go">Salauzt cepumu</button><button id="copy" hidden>Kopēt vēlējumu</button><button id="snd" aria-pressed="true">Skaņa ieslēgta</button></div>
+ <p class="count" id="count"></p>
+</section>
+<section class="list"><div>
+ <div class="head"><h2>Tavi izlauztie vēlējumi</h2><button id="reset" hidden>Sākt no jauna</button></div>
+ <p id="empty">Pagaidām tikai drupačas. Salauz pirmo cepumu, un vēlējums paliks šeit.</p><ol id="log"></ol>
+</div></section>
+</main>
+<script>{
+const W=[
+"Lai 2027. gadā vienīgais sausais tavā dzīvē ir humors.",
+"Lai gulta čīkst tik skaļi, ka kaimiņi beigās aplaudē.",
+"Lai orgasmi nāk biežāk nekā rēķini par elektrību.",
+"Lai tevi izģērbj ar acīm, tad ar rokām un beigās ar zobiem.",
+"Lai 2027. gadā tu beidz ne tikai darba projektus.",
+"Lai vienīgais, ko tu tēlo, ir slimība pirmdienas rītā. Nevis orgasms.",
+"Lai priekšspēle ir garāka par reklāmas pauzi.",
+"Lai tavs vibrators aiziet pensijā, jo beidzot ir atrasta cienīga maiņa.",
+"Lai ekss raksta divos naktī, bet tev abas rokas ir aizņemtas.",
+"Lai tev ir tāds sekss, pēc kura jāmaina ne tikai palags, bet arī adrese.",
+"Lai no rīta trīc kājas, un sporta zāle tur nav vainīga.",
+"Lai klitoru atrod ar pirmo reizi. Bez kartes un bez Waze.",
+"Lai tavā gultā ir tāda kustība kā uz Brīvības ielas piecos vakarā. Tikai bez dusmīgas pīpināšanas.",
+"Lai tavas kailbildes vienmēr aiziet īstajam cilvēkam, nevis ģimenes WhatsApp grupai.",
+"Lai 2027. gadā tu esi virsū. Dzīvē, karjerā un pēc izvēles arī gultā.",
+"Lai tavs dibens izskatās tik labi, ka ekss par to stāsta terapeitam.",
+"Lai tevi laiza rūpīgāk nekā jogurta vāciņu.",
+"Lai viss, kam jāstāv, stāv, un viss, kam jābūt slapjam, ir slapjš.",
+"Lai frāze “es tikai uz piecām minūtēm” nekad vairs neattiecas uz seksu.",
+"Lai tavas dzimumdzīves kalendārs ir pilnāks nekā zobārstam.",
+"Lai tu guli maz, bet ar kādu ļoti labu.",
+"Lai tu vienmēr pamosties blakus kādam, kura vārdu atceries.",
+"Lai pirtī karsti kļūst ne tikai no akmeņiem.",
+"Lai Jāņos tu atrodi papardes ziedu un mājās pārnāc ar zāles traipiem uz ceļiem.",
+"Lai tevi sasien ar zīda lentēm, nevis ar hipotēku.",
+"Lai tavs drošības vārds ir “kartupelis”, un lai tu veikalā to vairs nekad nevari pateikt ar nopietnu seju.",
+"Lai tev uzšauj pa dibenu tieši tik stipri, cik palūdzi.",
+"Lai tu iestrēgsti liftā ar īsto cilvēku un remontnieks nesteidzas.",
+"Lai Tinderī visi izmēri atbilst patiesībai. Un augums arī.",
+"Lai nevienu filmu, ko ieslēdz divatā, tu nenoskaties līdz galam.",
+"Lai virtuves galds 2027. gadā piedzīvo ko interesantāku par rasolu.",
+"Lai IKEA gulta iztur visu, ko instrukcijā neuzzīmēja.",
+"Lai tu kliedz tikai divos gadījumos: kad nāk alga un kad nāc tu.",
+"Lai tev pietiek spēka otrajam raundam un pieklājības uztaisīt brokastis pēc trešā.",
+"Lai mājas kopsapulcē tava guļamistaba ir atsevišķs darba kārtības punkts.",
+"Lai zeķes gultā paliek kājās tikai tad, ja tās sniedzas līdz augšstilbam.",
+"Lai prezervatīvi beidzas ātrāk nekā to derīguma termiņš.",
+"Lai analīzes ir negatīvas, bet atsauksmes pozitīvas.",
+"Lai lubrikanta pietiek visur. Gan gultā, gan sarunās ar priekšnieku.",
+"Lai dušā divatā siltā ūdens pietiek abiem un līdz galam.",
+"Lai ekss ierauga tavu jauno mīļāko un iet mājās pārdomāt savu tehniku.",
+"Lai viena nakts tevi apmierina vairāk nekā iepriekšējās piecgades attiecības.",
+"Lai seksa rotaļlietām vajag jau otro atvilktni.",
+"Lai tavu paciņu no seksa veikala nekad neizņem mamma.",
+"Lai tu saņem tik daudz mutisku komplimentu, ka vārdiem tur vairs nav nekāda sakara.",
+"Lai 69 ir tavs laimīgais skaitlis. Loterijai izvēlies citu.",
+"Lai tev mašīnas logi aizsvīst arī jūlijā.",
+"Lai matracim ir desmit gadu garantija, un lai tev to tiešām ievajagas.",
+"Lai krūšturis atveras ar vienu roku un pirmajā mēģinājumā.",
+"Lai bikses krīt biežāk nekā akciju tirgus.",
+"Lai ballītē “ejam paskatīties, kur palika mēteļi” nozīmē tieši to, ko tu ceri.",
+"Lai tev elpas trūkst no kā labāka nekā piektais stāvs bez lifta.",
+"Lai tev ausī čukst netīras lietas, un tās nav par nemazgātajiem traukiem.",
+"Lai tavs partneris izmazgā virtuvi bez lūgšanas. Tā arī ir priekšspēle.",
+"Lai tevi grib arī bez pīrāgiem rokās. Un bez drēbēm.",
+"Lai rīta sekss pienāk pirms modinātāja, bet darbs krietni vēlāk.",
+"Lai tu beidzot izmēģini to, ko jau trešo gadu skaties inkognito režīmā.",
+"Lai tava mežonīgākā fantāzija dabū datumu, adresi un brīvprātīgos.",
+"Lai tu iepazīsti jaunu mēli. Var arī bez valodu kursiem.",
+"Lai tu dabū pa pilnam: naudu, atvaļinājumu un to trešo arī.",
+"Lai paģiras ir īsas, bet viss pārējais garš.",
+"Lai šampanietis nav vienīgais, kas šļācas.",
+"Lai skropstu tuša notek tikai labu iemeslu dēļ.",
+"Lai tu kādam esi sliktākais lēmums ar labākajām atmiņām.",
+"Lai neviena masāža nebeidzas tikai ar masāžu.",
+"Lai apkures rēķins sarūk, jo jūs sildāties pa vecam: kaili un cieši kopā.",
+"Lai pēc firmas ballītes tev nav jāmaina ne darbs, ne uzvārds.",
+"Lai tavs G punkts saņem vairāk uzmanības nekā tavs telefons.",
+"Lai 2027. gadā tevi izdrāž tikai gultā, nevis bankā, darbā un autoservisā."
+];
+const $=i=>document.getElementById(i),K="neratnais-cepums-2027";
+let s={adult:false,seen:[],sound:true};
+try{Object.assign(s,JSON.parse(localStorage.getItem(K))||{})}catch{}
+s.seen=[...new Set(s.seen)].filter(i=>W[i]);
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(s))}catch{}};
+let open=false,busy=false,ac;
+const calm=matchMedia("(prefers-reduced-motion:reduce)");
+const draw=()=>{
+ const n=s.seen.length,left=W.length-n;
+ $("stage").classList.toggle("open",open);
+ $("cookie").disabled=open;
+ $("copy").hidden=!open;
+ $("go").textContent=!open?"Salauzt cepumu":left?"Nākamais cepums":"Sākt no jauna";
+ $("count").textContent=left?`Izlauzti ${n} no ${W.length}. Neviens neatkārtojas.`:`Visi ${W.length} cepumi ir izlauzti. Tagad ej un īsteno.`;
+ $("snd").textContent=s.sound?"Skaņa ieslēgta":"Skaņa izslēgta";$("snd").setAttribute("aria-pressed",s.sound);
+ $("reset").hidden=!n;$("empty").hidden=!!n;
+ $("log").innerHTML=[...s.seen].reverse().map(i=>`<li>${W[i]}</li>`).join("");
+};
+const crunch=()=>{if(!s.sound)return;try{
+ ac??=new AudioContext();ac.resume();const r=ac.sampleRate,b=ac.createBuffer(1,r*.28,r),d=b.getChannelData(0);
+ for(let i=0;i<d.length;i++){const t=i/d.length;d[i]=(Math.random()*2-1)*(1-t)**3*(Math.random()<.25+.5*(1-t)?1:.1)*.6}
+ const q=ac.createBufferSource(),f=ac.createBiquadFilter();f.type="bandpass";f.frequency.value=2400;f.Q.value=.6;q.buffer=b;q.connect(f).connect(ac.destination);q.start()}catch{}};
+const crumbs=()=>{if(calm.matches)return;for(let i=0;i<22;i++){
+ const c=document.createElement("i");c.className="crumb";$("stage").append(c);
+ const a=Math.random()*6.28,v=70+Math.random()*150,x=Math.cos(a)*v,y=Math.sin(a)*v;
+ c.animate([{transform:"translate(0,0)"},{transform:`translate(${x}px,${y}px) rotate(200deg)`,offset:.5},{transform:`translate(${x*1.3}px,${y+190}px) rotate(420deg) scale(.5)`,opacity:0}],{duration:800+Math.random()*400,easing:"ease-out"}).onfinish=()=>c.remove()}};
+const crack=()=>{
+ if(open||busy)return;
+ const rest=W.map((_,i)=>i).filter(i=>!s.seen.includes(i));if(!rest.length)return reset();
+ busy=true;$("stage").classList.add("shake");
+ setTimeout(()=>{
+  const i=rest[Math.floor(Math.random()*rest.length)];
+  s.seen.push(i);save();
+  $("wish").textContent=W[i];$("num").textContent=`Cepums nr. ${s.seen.length}`;
+  $("stage").classList.remove("shake");open=true;busy=false;crunch();crumbs();draw();$("go").focus({preventScroll:true});
+ },calm.matches?0:420)};
+const reset=()=>{if(busy)return;s.seen=[];open=false;save();draw()};
+$("cookie").onclick=crack;
+$("go").onclick=()=>{if(!open)return crack();if(s.seen.length>=W.length)return reset();open=false;draw()};
+let sure;$("reset").onclick=()=>{const b=$("reset");clearTimeout(sure);
+ if(b.dataset.sure){delete b.dataset.sure;b.textContent="Sākt no jauna";reset()}
+ else{b.dataset.sure=1;b.textContent="Tiešām dzēst visus?";sure=setTimeout(()=>{delete b.dataset.sure;b.textContent="Sākt no jauna"},3500)}};
+$("snd").onclick=()=>{s.sound=!s.sound;save();draw()};
+$("copy").onclick=async()=>{const b=$("copy");try{await navigator.clipboard.writeText($("wish").textContent);b.textContent="Nokopēts"}catch{b.textContent="Neizdevās nokopēt"}setTimeout(()=>b.textContent="Kopēt vēlējumu",1600)};
+const enter=()=>{$("gate").hidden=true;$("app").inert=false};
+$("yes").onclick=()=>{s.adult=true;save();enter();$("go").focus({preventScroll:true})};
+$("no").onclick=()=>{$("gt").textContent="Tad cepumi pagaidīs";$("gmsg").textContent="Nāc atpakaļ, kad būs 18. Laimīgu 2027. gadu!";$("gbtn").hidden=true};
+if(s.adult)enter();
+draw();
+}</script></body></html>
